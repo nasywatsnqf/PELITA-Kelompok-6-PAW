@@ -16,13 +16,14 @@
             padding: 24px;
             font-family: Arial, sans-serif;
             color: #702536;
-            background: #fff;
+            background: #fff9fa;
         }
 
         .container {
             max-width: 1200px;
             margin: auto;
             padding: 30px 26px 26px;
+            background: white;
             border: 1px solid #e8e8e8;
             border-radius: 15px;
             box-shadow: 0 1px 3px #00000008;
@@ -45,6 +46,7 @@
             margin: 0;
             color: #c66b7b;
             font-size: 13px;
+            line-height: 1.6;
         }
 
         .encryption {
@@ -65,6 +67,15 @@
             color: #286b48;
             border-radius: 7px;
             font-size: 13px;
+        }
+
+        .error {
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #fff0f0;
+            color: #b42323;
+            border-radius: 7px;
+            font-size: 12px;
         }
 
         .table-wrapper {
@@ -123,6 +134,7 @@
             color: #426b60;
             font-size: 11px;
             font-weight: bold;
+            white-space: nowrap;
         }
 
         .status.draft {
@@ -139,12 +151,17 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .actions form {
+            margin: 0;
         }
 
         .btn {
             display: inline-block;
             padding: 8px 10px;
-            border: 1px solid #d9d5e8;
+            border: 1px solid #e8cdd4;
             border-radius: 5px;
             background: #fff;
             color: #702536;
@@ -152,17 +169,36 @@
             text-decoration: none;
             cursor: pointer;
             white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #702536;
+            border-color: #702536;
+            color: white;
         }
 
         .btn.primary {
-            background: #eeeefe;
-            border-color: #eeeefe;
+            background: white;
+            border-color: #e8cdd4;
+            color: #702536;
+        }
+
+        .btn.primary:hover {
+            background: #702536;
+            color: white;
         }
 
         .btn.delete {
-            border: none;
-            color: #c52222;
-            background: transparent;
+            background: white;
+            border-color: #e8cdd4;
+            color: #702536;
+        }
+
+        .btn.delete:hover {
+            background: #702536;
+            border-color: #702536;
+            color: white;
         }
 
         .empty {
@@ -195,19 +231,25 @@
         <div>
             <h3>Riwayat Laporan Kasus Tersimpan</h3>
             <p class="subtitle">
-                Semua catatan laporan yang telah Anda buat di brankas terenkripsi pribadi.
-                Anda dapat menambah bukti atau menarik laporan sewaktu-waktu.
+                Semua catatan laporan yang telah Anda buat.
+                Anda dapat menambah bukti atau menghapus laporan.
             </p>
-        </div>
-
-        <div class="encryption">
-            ♙ Verifikasi Kunci Enkripsi
         </div>
     </div>
 
+    {{-- Notifikasi berhasil --}}
     @if(session('success'))
         <div class="success">
             {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- Notifikasi error --}}
+    @if($errors->any())
+        <div class="error">
+            @foreach($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
         </div>
     @endif
 
@@ -248,12 +290,15 @@
                                 @case('arsip_pribadi')
                                     Arsip Pribadi Terenkripsi
                                     @break
+
                                 @case('satgas_ppks')
                                     Satgas PPKS Kampus
                                     @break
+
                                 @case('lbh')
                                     LBH & Lembaga Bantuan Hukum
                                     @break
+
                                 @default
                                     {{ $laporan->preferensi_tindak_lanjut }}
                             @endswitch
@@ -269,38 +314,49 @@
 
                         <td>
                             <div class="actions">
-                                <button class="btn primary" type="button"
-                                    
-<form action="{{ route('bukti.store', $laporan->id) }}"
-      method="POST"
-      enctype="multipart/form-data">
-    @csrf
 
-    <label class="btn primary">
-        + Bukti Baru
-        <input
-            type="file"
-            name="bukti[]"
-            multiple
-            accept=".jpg,.jpeg,.png,.pdf,.mp3,.wav,.mp4,.mov"
-            required
-            onchange="this.form.submit()"
-            style="display: none;"
-        >
-        </label>
+                                {{-- Tambah bukti digital --}}
+                                <form action="{{ route('bukti.store', $laporan->id) }}"
+                                      method="POST"
+                                      enctype="multipart/form-data">
+                                    @csrf
 
-                                <button class="btn" type="button"
-                                    onclick="alert('Fitur melengkapi laporan akan kita buat pada tahap berikutnya.')">
+                                    <label class="btn primary">
+                                        + Bukti Baru
+
+                                        <input
+                                            type="file"
+                                            name="bukti[]"
+                                            multiple
+                                            accept=".jpg,.jpeg,.png,.pdf,.mp3,.wav,.mp4,.mov"
+                                            required
+                                            onchange="this.form.submit()"
+                                            style="display: none;"
+                                        >
+                                    </label>
+                                </form>
+
+                                {{-- Tombol lengkapi --}}
+                                <a href="{{ route('laporan.lengkapi', $laporan->id) }}" class="btn">
                                     Lengkapi
-                                </button>
+                                </a>
 
-                                <button class="btn delete" type="button"
-                                    onclick="alert('Fitur penarikan laporan akan kita buat pada tahap berikutnya.')">
-                                    Tarik / Hapus
-                                </button>
+                                {{-- Hapus laporan --}}
+                                <form action="{{ route('laporan.destroy', $laporan->id) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Apakah kamu yakin ingin menghapus laporan ini?')">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button class="btn delete" type="submit">
+                                        Tarik / Hapus
+                                    </button>
+                                </form>
+
                             </div>
                         </td>
                     </tr>
+
                 @empty
                     <tr>
                         <td colspan="5" class="empty">
@@ -315,4 +371,5 @@
 </div>
 </body>
 </html>
+
 

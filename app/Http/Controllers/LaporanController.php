@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Laporan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class LaporanController extends Controller
 {
@@ -82,4 +83,57 @@ public function store(Request $request)
         ->with('success', $pesan . ' Kode tiket: ' . $laporan->kode_tiket);
 }
 
+public function destroy(Laporan $laporan)
+{
+    // Hapus semua file bukti digital dari penyimpanan
+    foreach ($laporan->buktiDigitals as $bukti) {
+        Storage::disk('local')->delete($bukti->path_file);
+    }
+
+    // Hapus laporan beserta data bukti digital terkait
+    $laporan->delete();
+
+    return redirect()
+        ->route('laporan.index')
+        ->with('success', 'Laporan berhasil dihapus.');
+}
+    public function lengkapi(Laporan $laporan)
+{
+    $detail = $laporan->lengkapi;
+
+    return view('laporan.lengkapi', compact('laporan', 'detail'));
+}
+
+public function simpanLengkapi(Request $request, Laporan $laporan)
+{
+    $validated = $request->validate([
+        'frekuensi_kejadian' => 'nullable|in:pertama_kali,beberapa_kali,berulang_kali,tidak_yakin',
+        'tanggal_terakhir' => 'nullable|date',
+        'ada_saksi' => 'nullable|in:ada,tidak_ada,tidak_yakin',
+        'keterangan_saksi' => 'nullable|string|max:2000',
+        'dampak' => 'nullable|string|max:3000',
+        'riwayat_pelaporan' => 'nullable|in:belum_pernah,pernah_disampaikan,pernah_dilaporkan',
+        'detail_riwayat' => 'nullable|string|max:2000',
+        'kebutuhan_bantuan' => 'nullable|array',
+        'kebutuhan_bantuan.*' => 'in:pendampingan,konseling,perlindungan,mediasi,konsultasi_hukum,lainnya',
+        'keterangan_bantuan' => 'nullable|string|max:2000',
+    ]);
+
+    $validated['kebutuhan_bantuan'] = $validated['kebutuhan_bantuan'] ?? [];
+
+    $laporan->lengkapi()->updateOrCreate(
+        ['laporan_id' => $laporan->id],
+        $validated
+    );
+
+    return redirect()
+        ->route('laporan.index')
+        ->with('success', 'Informasi tambahan kasus berhasil disimpan.');
+    
+    Route::get('/laporan/{laporan}/lengkapi', [LaporanController::class, 'lengkapi'])
+        ->name('laporan.lengkapi');
+
+    Route::post('/laporan/{laporan}/lengkapi', [LaporanController::class, 'simpanLengkapi'])
+        ->name('laporan.lengkapi.store');
+}
 }

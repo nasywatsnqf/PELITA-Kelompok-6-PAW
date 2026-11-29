@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Laporan extends Model
 {
@@ -40,5 +41,11 @@ class Laporan extends Model
     public function buktiDigitals(): HasMany
     {
         return $this->hasMany(BuktiDigital::class);
+    }
+
+    //Relasi laporan dengan Lengkapi
+    public function lengkapi(): HasOne
+    {
+        return $this->hasOne(Lengkapi::class);
     }
 }

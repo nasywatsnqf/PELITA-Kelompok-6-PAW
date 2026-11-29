@@ -28,3 +28,12 @@ Route::post('/laporan/{laporan}/bukti', [BuktiDigitalController::class, 'store']
 Route::delete('/bukti/{buktiDigital}', [BuktiDigitalController::class, 'destroy'])
     ->name('bukti.destroy');
 
+Route::delete('/laporan/{laporan}', [LaporanController::class, 'destroy'])
+    ->name('laporan.destroy');
+
+// Fitur Lengkapi Informasi Kasus
+Route::get('/laporan/{laporan}/lengkapi', [LaporanController::class, 'lengkapi'])
+    ->name('laporan.lengkapi');
+
+Route::post('/laporan/{laporan}/lengkapi', [LaporanController::class, 'simpanLengkapi'])
+    ->name('laporan.lengkapi.store');
