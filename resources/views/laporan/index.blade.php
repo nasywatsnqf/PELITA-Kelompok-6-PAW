@@ -22,24 +22,26 @@
         .container {
             max-width: 1200px;
             margin: auto;
-            padding: 30px 26px 26px;
+            padding: 30px 26px;
             background: white;
             border: 1px solid #e8e8e8;
             border-radius: 15px;
             box-shadow: 0 1px 3px #00000008;
         }
 
+        /* HEADER */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 20px;
+            gap: 20px;
+            margin-bottom: 22px;
         }
 
         h3 {
-            margin: 0 0 5px;
+            margin: 0 0 7px;
             font-size: 18px;
+            color: #702536;
         }
 
         .subtitle {
@@ -49,17 +51,32 @@
             line-height: 1.6;
         }
 
-        .encryption {
-            padding: 10px 14px;
-            background: #fff1df;
-            border: 1px solid #ffe3c1;
+        /* TOMBOL BUAT LAPORAN BARU */
+        .btn-create {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 17px;
+            background: #702536;
+            border: 1px solid #702536;
             border-radius: 8px;
-            color: #8b4b35;
+            color: white;
             font-size: 12px;
-            font-weight: bold;
+            font-weight: 600;
+            text-decoration: none;
             white-space: nowrap;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
         }
 
+        .btn-create:hover {
+            background: #8b3549;
+            border-color: #8b3549;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* NOTIFIKASI */
         .success {
             padding: 12px;
             margin-bottom: 15px;
@@ -78,7 +95,9 @@
             font-size: 12px;
         }
 
+        /* TABEL */
         .table-wrapper {
+            width: 100%;
             overflow-x: auto;
             border: 1px solid #eadfe2;
             border-radius: 10px;
@@ -87,7 +106,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 850px;
+            min-width: 950px;
         }
 
         th {
@@ -126,6 +145,7 @@
             line-height: 1.5;
         }
 
+        /* STATUS */
         .status {
             display: inline-block;
             padding: 8px 12px;
@@ -147,6 +167,7 @@
             color: #426b60;
         }
 
+        /* TOMBOL TINDAKAN */
         .actions {
             display: flex;
             align-items: center;
@@ -163,7 +184,7 @@
             padding: 8px 10px;
             border: 1px solid #e8cdd4;
             border-radius: 5px;
-            background: #fff;
+            background: white;
             color: #702536;
             font-size: 11px;
             text-decoration: none;
@@ -207,6 +228,7 @@
             color: #a56b77;
         }
 
+        /* RESPONSIVE */
         @media (max-width: 650px) {
             body {
                 padding: 12px;
@@ -225,26 +247,33 @@
 </head>
 
 <body>
+
 <div class="container">
 
+    {{-- HEADER --}}
     <div class="header">
         <div>
             <h3>Riwayat Laporan Kasus Tersimpan</h3>
+
             <p class="subtitle">
                 Semua catatan laporan yang telah Anda buat.
                 Anda dapat menambah bukti atau menghapus laporan.
             </p>
         </div>
+
+        <a href="{{ route('laporan.create') }}" class="btn-create">
+            + Buat Laporan Baru
+        </a>
     </div>
 
-    {{-- Notifikasi berhasil --}}
+    {{-- NOTIFIKASI BERHASIL --}}
     @if(session('success'))
         <div class="success">
             {{ session('success') }}
         </div>
     @endif
 
-    {{-- Notifikasi error --}}
+    {{-- NOTIFIKASI ERROR --}}
     @if($errors->any())
         <div class="error">
             @foreach($errors->all() as $error)
@@ -253,6 +282,7 @@
         </div>
     @endif
 
+    {{-- TABEL RIWAYAT --}}
     <div class="table-wrapper">
         <table>
             <thead>
@@ -268,10 +298,13 @@
             <tbody>
                 @forelse($laporans as $laporan)
                     <tr>
+
+                        {{-- KODE TIKET --}}
                         <td class="ticket">
                             #{{ $laporan->kode_tiket }}
                         </td>
 
+                        {{-- KATEGORI DAN TANGGAL --}}
                         <td>
                             <div class="category">
                                 {{ is_array($laporan->kategori_insiden)
@@ -285,10 +318,12 @@
                             </div>
                         </td>
 
+                        {{-- PREFERENSI ALUR --}}
                         <td class="pathway">
                             @switch($laporan->preferensi_tindak_lanjut)
+
                                 @case('arsip_pribadi')
-                                    Arsip Pribadi Terenkripsi
+                                    Arsip Pribadi
                                     @break
 
                                 @case('satgas_ppks')
@@ -301,9 +336,11 @@
 
                                 @default
                                     {{ $laporan->preferensi_tindak_lanjut }}
+
                             @endswitch
                         </td>
 
+                        {{-- STATUS --}}
                         <td>
                             <span class="status {{ $laporan->status === 'draft' ? 'draft' : 'sent' }}">
                                 {{ $laporan->status === 'draft'
@@ -312,13 +349,16 @@
                             </span>
                         </td>
 
+                        {{-- TINDAKAN KONTROL --}}
                         <td>
                             <div class="actions">
 
-                                {{-- Tambah bukti digital --}}
-                                <form action="{{ route('bukti.store', $laporan->id) }}"
-                                      method="POST"
-                                      enctype="multipart/form-data">
+                                {{-- TAMBAH BUKTI --}}
+                                <form
+                                    action="{{ route('bukti.store', $laporan->id) }}"
+                                    method="POST"
+                                    enctype="multipart/form-data"
+                                >
                                     @csrf
 
                                     <label class="btn primary">
@@ -336,15 +376,20 @@
                                     </label>
                                 </form>
 
-                                {{-- Tombol lengkapi --}}
-                                <a href="{{ route('laporan.lengkapi', $laporan->id) }}" class="btn">
+                                {{-- LENGKAPI --}}
+                                <a
+                                    href="{{ route('laporan.lengkapi', $laporan->id) }}"
+                                    class="btn"
+                                >
                                     Lengkapi
                                 </a>
 
-                                {{-- Hapus laporan --}}
-                                <form action="{{ route('laporan.destroy', $laporan->id) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Apakah kamu yakin ingin menghapus laporan ini?')">
+                                {{-- HAPUS LAPORAN --}}
+                                <form
+                                    action="{{ route('laporan.destroy', $laporan->id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Apakah kamu yakin ingin menghapus laporan ini?')"
+                                >
                                     @csrf
                                     @method('DELETE')
 
@@ -355,6 +400,7 @@
 
                             </div>
                         </td>
+
                     </tr>
 
                 @empty
@@ -369,7 +415,10 @@
     </div>
 
 </div>
+
 </body>
 </html>
+
+
 
 
