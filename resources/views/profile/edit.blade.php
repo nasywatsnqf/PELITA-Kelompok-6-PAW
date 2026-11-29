@@ -225,6 +225,30 @@
             .form-footer { flex-direction: column-reverse; }
             .form-footer .btn { width: 100%; }
         }
+        .btn-photo-delete {
+            margin-top: 10px;
+            padding: 7px 15px;
+            border: 1px solid #e8cbd1;
+            border-radius: 20px;
+            background: #fff;
+            color: #b43f5b;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-photo-delete:hover {
+            background: #fff1f3;
+        }
+                .success-message {
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            background: #edf8ef;
+            color: #287a3b;
+            font-size: 12px;
+        }
     </style>
 </head>
 <body>
@@ -246,6 +270,19 @@
             <p>Kelola informasi profil dan kontak darurat yang ingin kamu gunakan di PELITA.</p>
         </header>
 
+            @if (session('success'))
+            <div class="success-message">
+                {{ session('success') }}
+            </div>
+        @endif
+        @if ($user->profile_photo)
+    <form id="delete-profile-photo-form"
+          action="{{ route('profil.photo.destroy') }}"
+          method="POST">
+        @csrf
+        @method('DELETE')
+    </form>
+        @endif
         <form action="{{ route('profil.update') }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
@@ -275,7 +312,20 @@
                         </div>
                         <input type="file" name="profile_photo" id="profile_photo" accept="image/png,image/jpeg,image/webp" hidden>
                         <p class="avatar-caption">Ganti Foto Profil</p>
-                        <p class="field-description">JPG, PNG, atau WEBP. Maksimal 2 MB.</p>
+
+                        @if ($user->profile_photo)
+                            <button
+                                type="submit"
+                                form="delete-profile-photo-form"
+                                class="btn-photo-delete"
+                                onclick="return confirm('Yakin ingin menghapus foto profil?')">
+                                Hapus Foto
+                            </button>
+                        @endif
+
+                        <p class="field-description">
+                            JPG, PNG, atau WEBP. Maksimal 2 MB.
+                        </p>
                         @error('profile_photo')
                             <p class="error-message file-error">{{ $message }}</p>
                         @enderror
@@ -316,29 +366,78 @@
                         @error('email') <p class="error-message">{{ $message }}</p> @enderror
                         <p class="field-description">Email ini digunakan untuk masuk ke akun PELITA.</p>
                     </div>
+                      
+                    @php
+                        $contactRows = old(
+                            'emergency_contacts',
+                            $contacts->map(function ($contact) {
+                                return [
+                                    'name' => $contact->name,
+                                    'relation' => $contact->relation,
+                                    'phone' => $contact->phone,
+                                ];
+                            })->toArray()
+                        );
+
+                        if (count($contactRows) === 0) {
+                            $contactRows = [
+                                ['name' => '', 'relation' => '', 'phone' => '']
+                            ];
+                        }
+                    @endphp
 
                     <h3 class="section-title">Kontak Darurat</h3>
-                    <p class="section-description">Tambahkan orang tepercaya yang dapat dihubungi saat keadaan darurat. Bagian ini boleh dikosongkan.</p>
+                    <p class="section-description">
+                        Tambahkan maksimal 3 orang tepercaya yang dapat dihubungi saat keadaan darurat.
+                    </p>
 
-                    <div class="form-group">
-                        <label for="emergency_contact_name">Nama Kontak Darurat</label>
-                        <input class="form-control" type="text" id="emergency_contact_name" name="emergency_contact_name" value="{{ old('emergency_contact_name', $user->emergency_contact_name) }}" placeholder="Masukkan nama lengkap">
-                        @error('emergency_contact_name') <p class="error-message">{{ $message }}</p> @enderror
+                    <div id="emergency-contacts-container">
+                        @foreach ($contactRows as $index => $contact)
+                            <div class="contact-item form-group">
+                                <div class="label-row">
+                                    <label>Kontak Darurat {{ $index + 1 }}</label>
+
+                                    @if ($index > 0)
+                                        <button type="button" class="remove-contact btn-photo-delete">
+                                            Hapus
+                                        </button>
+                                    @endif
+                                </div>
+
+                                <input
+                                    class="form-control"
+                                    type="text"
+                                    name="emergency_contacts[{{ $index }}][name]"
+                                    value="{{ $contact['name'] ?? '' }}"
+                                    placeholder="Nama lengkap">
+
+                                <div class="two-columns" style="margin-top: 10px;">
+                                    <input
+                                        class="form-control"
+                                        type="text"
+                                        name="emergency_contacts[{{ $index }}][relation]"
+                                        value="{{ $contact['relation'] ?? '' }}"
+                                        placeholder="Hubungan">
+
+                                    <input
+                                        class="form-control"
+                                        type="tel"
+                                        name="emergency_contacts[{{ $index }}][phone]"
+                                        value="{{ $contact['phone'] ?? '' }}"
+                                        placeholder="Nomor telepon">
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
 
-                    <div class="two-columns">
-                        <div class="form-group">
-                            <label for="emergency_contact_relation">Hubungan</label>
-                            <input class="form-control" type="text" id="emergency_contact_relation" name="emergency_contact_relation" value="{{ old('emergency_contact_relation', $user->emergency_contact_relation) }}" placeholder="Contoh: Orang tua">
-                            @error('emergency_contact_relation') <p class="error-message">{{ $message }}</p> @enderror
-                        </div>
+                    <button type="button" id="add-contact" class="btn btn-cancel">
+                        + Tambah Kontak Darurat
+                    </button>
 
-                        <div class="form-group">
-                            <label for="emergency_contact_phone">Nomor Telepon</label>
-                            <input class="form-control" type="tel" id="emergency_contact_phone" name="emergency_contact_phone" value="{{ old('emergency_contact_phone', $user->emergency_contact_phone) }}" placeholder="Contoh: 0812 3456 7890">
-                            @error('emergency_contact_phone') <p class="error-message">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
+                    <p class="field-description" id="contact-count">
+                        {{ count($contactRows) }} dari 3 kontak
+                    </p>
+
 
                     <div class="form-footer">
                         <a href="{{ route('profil') }}" class="btn btn-cancel">Batalkan</a>
@@ -379,6 +478,81 @@
             photoPreview.style.display = 'block';
             avatarPlaceholder.style.display = 'none';
         });
+
+const contactContainer = document.getElementById('emergency-contacts-container');
+const addContactButton = document.getElementById('add-contact');
+const contactCount = document.getElementById('contact-count');
+
+function updateContacts() {
+    const contacts = contactContainer.querySelectorAll('.contact-item');
+
+    contacts.forEach((contact, index) => {
+        contact.querySelector('label').textContent = `Kontak Darurat ${index + 1}`;
+
+        contact.querySelectorAll('input').forEach(input => {
+            const field = input.name.match(/\[(name|relation|phone)\]/)[1];
+            input.name = `emergency_contacts[${index}][${field}]`;
+        });
+
+        const removeButton = contact.querySelector('.remove-contact');
+
+        if (index === 0 && removeButton) {
+            removeButton.remove();
+        } else if (index > 0 && !removeButton) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'remove-contact btn-photo-delete';
+            button.textContent = 'Hapus';
+            contact.querySelector('.label-row').appendChild(button);
+        }
+    });
+
+    contactCount.textContent = `${contacts.length} dari 3 kontak`;
+    addContactButton.disabled = contacts.length >= 3;
+}
+
+addContactButton.addEventListener('click', function () {
+    const count = contactContainer.querySelectorAll('.contact-item').length;
+
+    if (count >= 3) return;
+
+    const item = document.createElement('div');
+    item.className = 'contact-item form-group';
+
+    item.innerHTML = `
+        <div class="label-row">
+            <label>Kontak Darurat ${count + 1}</label>
+            <button type="button" class="remove-contact btn-photo-delete">Hapus</button>
+        </div>
+
+        <input class="form-control" type="text"
+            name="emergency_contacts[${count}][name]"
+            placeholder="Nama lengkap">
+
+        <div class="two-columns" style="margin-top: 10px;">
+            <input class="form-control" type="text"
+                name="emergency_contacts[${count}][relation]"
+                placeholder="Hubungan">
+
+            <input class="form-control" type="tel"
+                name="emergency_contacts[${count}][phone]"
+                placeholder="Nomor telepon">
+        </div>
+    `;
+
+            contactContainer.appendChild(item);
+            updateContacts();
+        });
+
+        contactContainer.addEventListener('click', function (event) {
+            if (event.target.classList.contains('remove-contact')) {
+                event.target.closest('.contact-item').remove();
+                updateContacts();
+            }
+        });
+
+        updateContacts();
+
     </script>
 </body>
 </html>

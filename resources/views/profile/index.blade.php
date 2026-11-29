@@ -629,7 +629,7 @@
                     Penerima sinyal otomatis saat memicu Keluar Cepat / SOS
                 </p>
 
-                @if ($user->emergency_contact_name || $user->emergency_contact_relation || $user->emergency_contact_phone)
+                @forelse ($contacts as $contact)
                     <div class="contact-state">
                         <div class="contact-avatar" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -638,13 +638,13 @@
                             </svg>
                         </div>
                         <div class="contact-details">
-                            <h4>{{ $user->emergency_contact_name ?: 'Kontak Darurat' }}</h4>
-                            @if ($user->emergency_contact_relation)
-                                <p>{{ $user->emergency_contact_relation }}</p>
+                            <h4>{{ $contact->name ?: 'Kontak Darurat' }}</h4>
+                            @if ($contact->relation)
+                                <p>{{ $contact->relation }}</p>
                             @endif
-                            @if ($user->emergency_contact_phone)
-                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $user->emergency_contact_phone) }}">
-                                    {{ $user->emergency_contact_phone }}
+                            @if ($contact->phone)
+                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contact->phone) }}">
+                                    {{ $contact->phone }}
                                 </a>
                             @else
                                 <p>Nomor telepon belum ditambahkan</p>
@@ -652,7 +652,7 @@
                         </div>
                         <span class="contact-saved">Tersimpan</span>
                     </div>
-                @else
+                @empty
                     <div class="empty-state">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="9" cy="7" r="3"/>
@@ -660,16 +660,16 @@
                         </svg>
                         <h4>Belum ada kontak darurat</h4>
                     </div>
-                @endif
+                @endforelse
 
                 <div class="card-bottom">
-                    <span class="small-text">Maks. 3 Kontak</span>
+                    <span class="small-text">{{ $contacts->count() }} dari 3 Kontak</span>
                     <a href="{{ route('profil.edit') }}" class="primary-button">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="9" cy="8" r="3"/>
                             <path d="M3 20c.5-3.5 2.5-5 6-5 1.4 0 2.5.3 3.4.8M19 8v6m-3-3h6"/>
                         </svg>
-                        {{ ($user->emergency_contact_name || $user->emergency_contact_phone) ? 'Ubah kontak darurat' : 'Tambahkan kontak darurat' }}
+                        {{ $contacts->isNotEmpty() ? 'Ubah kontak darurat' : 'Tambahkan kontak darurat' }}
                     </a>
                 </div>
             </div>

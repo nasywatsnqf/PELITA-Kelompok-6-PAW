@@ -41,7 +41,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil', [ProfileController::class, 'update'])
         ->name('profil.update');
     
-        // Hapus akun
+    Route::delete('/profil/foto', [ProfileController::class, 'deletePhoto'])
+    ->name('profil.photo.destroy');
+
+    // Hapus akun
     Route::delete('/profil', [ProfileController::class, 'destroy'])->name('profil.destroy');
 
     // Keluar akun
