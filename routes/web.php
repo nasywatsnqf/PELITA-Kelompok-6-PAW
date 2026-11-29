@@ -25,8 +25,9 @@ Route::post('/login', [AuthController::class, 'login'])
 // Halaman yang hanya bisa diakses setelah login
 Route::middleware('auth')->group(function () {
 
-    Route::get('/dashboard', fn () => 'Login berhasil (dashboard sementara)')
-        ->name('dashboard');
+    Route::get('/dashboard', function () {
+    return view('dashboard');
+    })->name('dashboard');
 
     // Halaman Profile
     Route::get('/profil', [ProfileController::class, 'index'])
