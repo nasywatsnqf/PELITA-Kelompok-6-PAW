@@ -346,7 +346,6 @@ textarea {
 .button-area {
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
     margin-top: 20px;
 }
 
@@ -370,16 +369,33 @@ button {
 }
 
 .btn-send {
-    background: #702536;
-    color: white;
-    border: 1px solid #702536;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 17px;
+    background: #fff;
+    border: 1px solid #e8cdd4;
+    border-radius: 8px;
+    color: #702536;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 .btn-send:hover {
-    background: #541b29;
-    border-color: #541b29;
+    background: #702536;
+    border-color: #702536;
+    color: #fff;
+    box-shadow: 0 3px 8px #70253620;
+    transform: translateY(-1px);
 }
 
+.btn-send:active {
+    background: #541b29;
+    color: #fff;
+}
 
 .side-card {
     background: white;
@@ -523,7 +539,7 @@ button {
         </div>
 
         <a href="{{ route('laporan.index') }}" class="btn-history">
-            <span>▤</span> Lihat Laporan Lama
+            <span>▤</span> Lihat Riwayat Laporan
         </a>
     </div>
 </div>
@@ -653,19 +669,11 @@ button {
                     </div>
                 </section>
 
-                <section class="card">
-                    <h2 class="section-title">04. Penyimpanan & Pengiriman</h2>
-                    <p class="section-desc">Periksa kembali informasi sebelum menyimpan atau mengirim laporan.</p>
-
-                    <div class="button-area">
-                        <button class="btn-draft" type="submit" name="aksi" value="draf">
-                            Simpan sebagai Draf
-                        </button>
-
-                        <button class="btn-send" type="submit" name="aksi" value="kirim">
-                            Kirim Laporan →
-                        </button>
-                    </div>
+                <div class="button-area">
+                    <button class="btn-send" type="submit" name="aksi" value="kirim">
+                        Kirim Laporan →
+                    </button>
+                </div>
                 </section>
             </form>
         </div>
