@@ -50,4 +50,30 @@ class WhisperWallController extends Controller {
 
         return back()->with('success', 'Postingan berhasil dihapus.');
     }
+
+    public function update(Request $request, WhisperWall $whisperWall)
+{
+    abort_unless(auth()->check() && $whisperWall->user_id === auth()->id(), 403);
+
+    $validated = $request->validate([
+        'content' => ['required', 'string', 'min:5', 'max:1000'],
+    ], [
+        'content.required' => 'Ceritamu belum ditulis.',
+        'content.min'      => 'Cerita minimal 5 karakter.',
+        'content.max'      => 'Cerita maksimal 1000 karakter.',
+    ]);
+
+    $whisperWall->update([
+        'content'      => $validated['content'],
+        'is_anonymous' => $request->boolean('is_anonymous'),
+    ]);
+
+    return response()->json([
+        'content'      => $whisperWall->content,
+        'is_anonymous' => $whisperWall->is_anonymous,
+        'display_name' => $whisperWall->is_anonymous
+            ? 'Anonim #' . $whisperWall->id
+            : ($whisperWall->user->name ?? 'Pengguna'),
+    ]);
+    }
 }
