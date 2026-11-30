@@ -6,6 +6,7 @@ use App\Models\Laporan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use App\Models\BuktiDigital;
 
 class LaporanController extends Controller
 {
@@ -99,41 +100,50 @@ public function destroy(Laporan $laporan)
 }
     public function lengkapi(Laporan $laporan)
 {
-    $detail = $laporan->lengkapi;
-
-    return view('laporan.lengkapi', compact('laporan', 'detail'));
+    return view('laporan.lengkapi', compact('laporan'));
 }
 
+public function lihatBukti(BuktiDigital $bukti)
+{
+    $disk = Storage::disk('local');
+
+    // Periksa apakah file tersedia
+    if (!$disk->exists($bukti->path_file)) {
+        abort(404, 'File bukti tidak ditemukan.');
+    }
+
+    // Ambil lokasi file sebenarnya
+    $path = $disk->path($bukti->path_file);
+
+    // Deteksi tipe file berdasarkan isi file
+    $mimeType = mime_content_type($path);
+
+    // Tampilkan file langsung di browser
+    return response()->file($path, [
+        'Content-Type' => $mimeType,
+        'Content-Disposition' => 'inline; filename="' .
+            basename($bukti->nama_file) . '"',
+        'X-Content-Type-Options' => 'nosniff',
+    ]);
+}
 public function simpanLengkapi(Request $request, Laporan $laporan)
 {
     $validated = $request->validate([
-        'frekuensi_kejadian' => 'nullable|in:pertama_kali,beberapa_kali,berulang_kali,tidak_yakin',
-        'tanggal_terakhir' => 'nullable|date',
-        'ada_saksi' => 'nullable|in:ada,tidak_ada,tidak_yakin',
-        'keterangan_saksi' => 'nullable|string|max:2000',
-        'dampak' => 'nullable|string|max:3000',
-        'riwayat_pelaporan' => 'nullable|in:belum_pernah,pernah_disampaikan,pernah_dilaporkan',
-        'detail_riwayat' => 'nullable|string|max:2000',
-        'kebutuhan_bantuan' => 'nullable|array',
-        'kebutuhan_bantuan.*' => 'in:pendampingan,konseling,perlindungan,mediasi,konsultasi_hukum,lainnya',
-        'keterangan_bantuan' => 'nullable|string|max:2000',
+        'kategori_insiden' => 'required|array|min:1',
+        'kategori_insiden.*' => 'required|string',
+
+        'tanggal_kejadian' => 'nullable|date',
+        'lokasi' => 'nullable|string|max:1000',
+        'pihak_terlibat' => 'nullable|string|max:1000',
+        'kronologi' => 'required|string',
+        'preferensi_tindak_lanjut' => 'required|in:arsip_pribadi,satgas_ppks,lbh',
     ]);
 
-    $validated['kebutuhan_bantuan'] = $validated['kebutuhan_bantuan'] ?? [];
-
-    $laporan->lengkapi()->updateOrCreate(
-        ['laporan_id' => $laporan->id],
-        $validated
-    );
+    $laporan->update($validated);
 
     return redirect()
         ->route('laporan.index')
-        ->with('success', 'Informasi tambahan kasus berhasil disimpan.');
-    
-    Route::get('/laporan/{laporan}/lengkapi', [LaporanController::class, 'lengkapi'])
-        ->name('laporan.lengkapi');
+        ->with('success', 'Laporan berhasil diperbarui.');
+}
+}
 
-    Route::post('/laporan/{laporan}/lengkapi', [LaporanController::class, 'simpanLengkapi'])
-        ->name('laporan.lengkapi.store');
-}
-}

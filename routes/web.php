@@ -37,3 +37,6 @@ Route::get('/laporan/{laporan}/lengkapi', [LaporanController::class, 'lengkapi']
 
 Route::post('/laporan/{laporan}/lengkapi', [LaporanController::class, 'simpanLengkapi'])
     ->name('laporan.lengkapi.store');
+
+Route::get('/bukti/{bukti}', [LaporanController::class, 'lihatBukti'])
+    ->name('bukti.show');

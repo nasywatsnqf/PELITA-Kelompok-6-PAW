@@ -227,7 +227,48 @@
             text-align: center;
             color: #a56b77;
         }
+        .navbar {
+            width: 100%;
+            height: 78px;
+            padding: 0 5%;
+            background: white;
+            border-bottom: 1px solid #f1e6e9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
 
+        .nav-brand img {
+            width: 180px;
+            height: auto;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-menu a {
+            color: #914b5e;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .nav-menu a.active {
+            color: #641c32;
+            font-weight: bold;
+        }
+
+        .nav-profile {
+            width: 37px;
+            height: 37px;
+            border-radius: 50%;
+            background: #f8edf0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
         /* RESPONSIVE */
         @media (max-width: 650px) {
             body {
@@ -247,7 +288,21 @@
 </head>
 
 <body>
+<nav class="navbar">
+    <div class="nav-brand">
+        <img src="{{ asset('images/logo-pelita.png') }}" alt="Pelita">
+    </div>
 
+    <div class="nav-menu">
+        <a href="#">Beranda</a>
+        <a href="{{ route('laporan.create') }}" class="active">
+            Buat Laporan Khusus
+        </a>
+        <a href="#">Catatan</a>
+        <a href="#">Whisper Wall</a>
+        <a href="#" class="nav-profile">♟</a>
+    </div>
+</nav>
 <div class="container">
 
     {{-- HEADER --}}
@@ -260,7 +315,6 @@
                 Anda dapat menambah bukti atau menghapus laporan.
             </p>
         </div>
-
         <a href="{{ route('laporan.create') }}" class="btn-create">
             + Buat Laporan Baru
         </a>
@@ -376,12 +430,12 @@
                                     </label>
                                 </form>
 
-                                {{-- LENGKAPI --}}
+                                {{-- LENGKAPI namanya ku ganti --}}
                                 <a
                                     href="{{ route('laporan.lengkapi', $laporan->id) }}"
                                     class="btn"
                                 >
-                                    Lengkapi
+                                    Edit Laporan
                                 </a>
 
                                 {{-- HAPUS LAPORAN --}}
@@ -394,7 +448,7 @@
                                     @method('DELETE')
 
                                     <button class="btn delete" type="submit">
-                                        Tarik / Hapus
+                                        Hapus
                                     </button>
                                 </form>
 
