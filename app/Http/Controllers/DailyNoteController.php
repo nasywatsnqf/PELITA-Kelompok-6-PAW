@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\DailyNote;
+use App\Models\NotePin;
+use App\Support\NoteLock;
 use Carbon\Carbon;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class DailyNoteController extends Controller
@@ -33,7 +37,7 @@ class DailyNoteController extends Controller
         if ($q !== '') {
             $needle = mb_strtolower($q);
             $notes = $notes->filter(function ($n) use ($needle) {
-                $haystack = $n->title.' '.($n->is_locked ? '' : ($n->plain_content));
+                $haystack = $n->title.' '.(NoteLock::canView($n) ? $n->plain_content : '');
 
                 return str_contains(mb_strtolower($haystack), $needle);
             })->values();
@@ -53,13 +57,15 @@ class DailyNoteController extends Controller
     public function edit(DailyNote $dailyNote)
     {
         $this->authorizeOwner($dailyNote);
+        $this->ensureOpen($dailyNote);
         return view('daily-notes.edit', ['note' => $dailyNote]);
     }
 
     public function update(Request $request, DailyNote $dailyNote)
     {
         $this->authorizeOwner($dailyNote);
-        $dailyNote->update($this->validated($request));
+        $this->ensureOpen($dailyNote);
+        $dailyNote->update($this->validated($request, $dailyNote));
 
         return redirect()->route('catatan.index')->with('success', 'Catatan diperbarui.');
     }
@@ -67,6 +73,7 @@ class DailyNoteController extends Controller
     public function destroy(DailyNote $dailyNote)
     {
         $this->authorizeOwner($dailyNote);
+        $this->ensureOpen($dailyNote);
         $dailyNote->delete();
 
         return redirect()->route('catatan.index')->with('success', 'Catatan dihapus.');
@@ -85,22 +92,54 @@ class DailyNoteController extends Controller
         abort_unless($note->user_id === auth()->id(), 403);
     }
 
-    private function validated(Request $request): array
+    private function ensureOpen(DailyNote $note): void
+    {
+        if (! NoteLock::canView($note)) {
+            throw new HttpResponseException(
+                redirect()->route('catatan.index')
+                    ->with('error', 'Buka catatan dengan PIN dulu.')
+                    ->with('pin_note', $note->id)
+            );
+        }
+    }
+
+    private function validated(Request $request, ?DailyNote $note = null): array
     {
         $request->merge(['content' => $this->clean((string) $request->input('content'))]);
 
-        $data = $request->validate([
+        $locked = $request->boolean('is_locked');
+        $mode = $request->input('pin_mode') === 'custom' ? 'custom' : 'main';
+        $hasMain = NotePin::where('user_id', auth()->id())->exists();
+        $keepCustom = $mode === 'custom' && $note?->custom_pin_hash && ! $request->filled('pin');
+        $needsPin = $locked && ($mode === 'custom' ? ! $keepCustom : ! $hasMain);
+
+        $rules = [
             'category'   => ['required', 'in:kronologi,curahan'],
             'title'      => ['required', 'string', 'max:150'],
             'content'    => ['required', 'string'],
             'emotion'    => ['nullable', Rule::in(array_keys(DailyNote::EMOTIONS))],
             'event_date' => ['required', 'date'],
             'event_time' => ['required', 'date_format:H:i'],
-        ], [
+        ];
+        if ($needsPin) {
+            $rules['pin'] = ['required', 'digits:4', 'confirmed'];
+        }
+
+        $data = $request->validate([
             'title.required'   => 'Judul catatan wajib diisi.',
             'content.required' => 'Detail catatan wajib diisi.',
+            'pin.required'     => 'Buat PIN 4 angka dulu.',
+            'pin.digits'       => 'PIN harus 4 angka.',
+            'pin.confirmed'    => 'Ulangi PIN harus sama dengan PIN di atas.',
         ]);
 
+        $customHash = null;
+        if ($locked && $mode === 'custom') {
+            $customHash = $keepCustom ? $note->custom_pin_hash : Hash::make($request->input('pin'));
+        } elseif ($locked && ! $hasMain) {
+            NotePin::create(['user_id' => auth()->id(), 'pin_hash' => Hash::make($request->input('pin'))]);
+        }
+        
         return [
             'category'          => $data['category'],
             'title'             => $data['title'],

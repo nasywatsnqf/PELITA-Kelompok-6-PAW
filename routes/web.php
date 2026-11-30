@@ -2,24 +2,22 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DailyNoteController;
+use App\Http\Controllers\NotePinController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
 Route::middleware('auth')->group(function () {
+    Route::post('catatan/kunci-semua', [NotePinController::class, 'lockAll'])->name('catatan.lock-all');
+    Route::post('catatan/reset-pin', [NotePinController::class, 'reset'])->name('catatan.pin-reset');
+    Route::post('catatan/{dailyNote}/buka', [NotePinController::class, 'unlock'])->name('catatan.unlock');
+    Route::post('catatan/{dailyNote}/kunci', [NotePinController::class, 'lock'])->name('catatan.lock');
+
     Route::resource('catatan', DailyNoteController::class)
-        ->parameters(['catatan' => 'dailyNote'])
+         ->parameters(['catatan' => 'dailyNote'])
         ->except(['create', 'show']);
+
     Route::patch('catatan/{dailyNote}/pin', [DailyNoteController::class, 'togglePin'])
         ->name('catatan.pin');
-});
-
-Route::get('/dev-login', function () {
-    $u = \App\Models\User::firstOrCreate(
-        ['email' => 'dev@pelita.test'],
-        ['name' => 'User123', 'password' => bcrypt('password')]
-    );
-    auth()->login($u);
-    return redirect()->route('catatan.index');
 });
