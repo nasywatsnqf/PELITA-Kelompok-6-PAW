@@ -740,9 +740,18 @@
                         </div>
 
                         <div class="help-item">
-                            <svg class="help-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="m14 4 6 6M4 20l6-6M9 3l12 12M3 9l12 12"/>
-                                <path d="m5 5 4-4M15 19l4 4"/>
+                            <svg class="help-icon" viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+                                <path d="m14 4 6 6"/>
+                                <path d="m12 6 6 6"/>
+                                <path d="m15 9 3-3"/>
+                                <path d="M4 20 14 10"/>
+                                <path d="M3 21h8"/>
                             </svg>
                             <span>Ketentuan Layanan & Batasan Hukum Pelaporan</span>
                             <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
