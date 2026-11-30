@@ -52,7 +52,11 @@
 
     <div class="carousel" id="carousel">
         @forelse ($posts as $post)
-            <article class="card">
+            <article class="card"
+                    data-id="{{ $post->id }}"
+                    data-content="{{ $post->content }}"
+                    data-anon="{{ $post->is_anonymous ? 1 : 0 }}"
+                    data-update-url="{{ route('whisper-wall.update', $post->id) }}">
                 <div class="card-head">
                     <span class="hash"><i class="bi bi-hash"></i></span>
                     <div class="who">
@@ -62,12 +66,15 @@
 
                     @auth
                         @if ($post->user_id === auth()->id())
-                            <form method="POST" action="{{ route('whisper-wall.destroy', $post->id) }}"
-                                  onsubmit="return confirm('Hapus cerita ini?')" class="delete-form">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
-                            </form>
+                            <div class="card-tools">
+                                <button type="button" class="tool-btn btn-edit" title="Edit"><i class="bi bi-pencil"></i></button>
+                                <form method="POST" action="{{ route('whisper-wall.destroy', $post->id) }}"
+                                        onsubmit="return confirm('Hapus cerita ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="tool-btn" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
                         @endif
                     @endauth
                 </div>
@@ -92,6 +99,29 @@
 </section>
 
 <p class="footer-note">Cerita baru selalu mengalir saat seseorang butuh ditenangkan. Napas sebentar, kamu tidak sendirian.</p>
+<div class="modal" id="editModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+        <div class="composer-title">
+            <span class="icon-circle"><i class="bi bi-pencil-square"></i></span>
+            <span id="editTitle">Edit Ceritamu</span>
+        </div>
+
+        <textarea id="editContent" rows="5"></textarea>
+        <small class="error" id="editError"></small>
+
+        <div class="modal-footer">
+            <label class="anon-toggle">
+                <i class="bi bi-eye-slash"></i> Kirim Anonim
+                <input type="checkbox" id="editAnon">
+                <span class="switch"></span>
+            </label>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="editCancel">Batal</button>
+                <button type="button" class="btn-share" id="editSave">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -129,7 +159,7 @@
         const dt = Math.min(now - last, 50);
         last = now;
 
-        if (loopWidth && !paused) {
+        if (loopWidth && !paused && document.getElementById('editModal').hidden) {
             pos += SPEED * dt / 1000;
             if (pos >= loopWidth) pos -= loopWidth;
             carousel.scrollLeft = pos;
@@ -170,5 +200,73 @@
 
     window.addEventListener('load', () => { setupLoop(); requestAnimationFrame(tick); });
     window.addEventListener('resize', () => { setupLoop(); pos = 0; carousel.scrollLeft = 0; });
+</script>
+
+<script>
+(function () {
+    const carouselEl = document.getElementById('carousel');
+    const modal      = document.getElementById('editModal');
+    const contentEl  = document.getElementById('editContent');
+    const anonEl     = document.getElementById('editAnon');
+    const errorEl    = document.getElementById('editError');
+    const saveBtn    = document.getElementById('editSave');
+    let current = null;
+
+    function openModal(card) {
+        current = { id: card.dataset.id, url: card.dataset.updateUrl };
+        contentEl.value = card.dataset.content;
+        anonEl.checked = card.dataset.anon === '1';
+        errorEl.textContent = '';
+        modal.hidden = false;
+        contentEl.focus();
+    }
+
+    function closeModal() {
+        modal.hidden = true;
+        current = null;
+    }
+
+    carouselEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-edit');
+        if (btn) openModal(btn.closest('.card'));
+    });
+
+    document.getElementById('editCancel').onclick = closeModal;
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+    saveBtn.addEventListener('click', async () => {
+        if (!current) return;
+        saveBtn.disabled = true;
+        errorEl.textContent = '';
+
+        const res = await fetch(current.url, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            },
+            body: JSON.stringify({ content: contentEl.value, is_anonymous: anonEl.checked }),
+        });
+        saveBtn.disabled = false;
+
+        if (res.ok) {
+            const data = await res.json();
+            document.querySelectorAll('.card[data-id="' + current.id + '"]').forEach(card => {
+                card.dataset.content = data.content;
+                card.dataset.anon = data.is_anonymous ? '1' : '0';
+                card.querySelector('.card-body').textContent = data.content;
+                card.querySelector('.who strong').textContent = data.display_name;
+            });
+            closeModal();
+        } else if (res.status === 422) {
+            const data = await res.json();
+            errorEl.textContent = data.errors && data.errors.content ? data.errors.content[0] : 'Data tidak valid.';
+        } else {
+            errorEl.textContent = 'Terjadi kesalahan. Coba lagi.';
+        }
+    });
+})();
 </script>
 @endpush
