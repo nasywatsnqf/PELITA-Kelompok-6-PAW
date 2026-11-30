@@ -8,8 +8,10 @@ class DailyNote extends Model
 {
     protected $fillable = [
         'user_id', 'category', 'title', 'content', 'emotion', 'event_at', 
-        'is_pinned', 'is_locked', 'hide_from_history',
+        'is_pinned', 'is_locked', 'cutsom_pin_hash','hide_from_history',
     ];
+
+    protected $hidden = ['custom_pin_hash'];
 
     protected $casts = [
         'content'               => 'encrypted',

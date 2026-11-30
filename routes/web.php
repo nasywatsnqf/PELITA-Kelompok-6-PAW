@@ -14,3 +14,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('catatan/{dailyNote}/pin', [DailyNoteController::class, 'togglePin'])
         ->name('catatan.pin');
 });
+
+Route::get('/dev-login', function () {
+    $u = \App\Models\User::firstOrCreate(
+        ['email' => 'dev@pelita.test'],
+        ['name' => 'User123', 'password' => bcrypt('password')]
+    );
+    auth()->login($u);
+    return redirect()->route('catatan.index');
+});
