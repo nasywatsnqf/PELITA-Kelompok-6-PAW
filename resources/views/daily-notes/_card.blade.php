@@ -1,4 +1,11 @@
-@php $timeline = $timeline ?? false; @endphp
+@php 
+    $timeline = $timeline ?? false; @endphp
+    $open  = \App\Support\NoteLock::canView($n);
+    $plain = $open ? $n->plain_content : '';
+    $long  = $open && mb_strlen($plain) > 180;
+    $left  = \App\Support\NoteLock::remaining($n);
+@endphp
+
 <article class="card note {{ $timeline ? 'tl-card' : ''}}">
     <div class="top">
         <span class="badge">
@@ -10,16 +17,38 @@
         @endunless
     </div>
     <h3>{{ $n->title }}</h3>
-    <p>{{ $n->is_locked ? 'Isi catatan ini terkunci.' : \Illuminate\Support\Str::limit($n->plain_content, 160) }}</p>
+
+    @if (! $open)
+        <div class="ghost" aria-hidden="true"><span style="width:92%"></span><span style="width:68%"></span></div>
+    @elseif ($long)
+        <p class="snip clamp">{{ $plain }}</p>
+        <div class="full" hidden>{!! $n->content !!}</div>
+        <button type="button" class="more" data-more>Baca selengkapnya</button>
+    @else
+        <p>{{ $plain }}</p>
+    @endif
+
     @if ($n->emotion)
         <div class="cond"><svg><use href="#i-emo-{{ $n->emotion }}"/></svg>Kondisi: {{ \App\Models\DailyNote::EMOTIONS[$n->emotion] ?? $n->emotion }}</div>
     @endif
     <div class="bar">
         <div>
             @if ($n->is_locked)
-                <span style="display:flex;gap:6px;align-items:center"><svg><use href="#i-lock"/></svg>Terkunci</span>
+                @if ($open)
+                    <span class="lockst"><svg><use href="#i-unlock"/></svg>Terbuka • <span data-countdown="{{ $left }}">{{ gmdate('i:s', $left) }}</span></span>
+                    <form class="inline" method="POST" action="{{ route('catatan.lock', $n) }}">
+                        @csrf
+                        <button type="submit"><svg><use href="#i-lock"/></svg>Kunci sekarang</button>
+                    </form>
+                @else
+                    <button type="button" class="btn-open" data-unlock="{{ route('catatan.unlock', $n) }}" data-title="{{ $n->title }}" data-note="{{ $n->id }}">
+                        <svg><use href="#i-lock"/></svg>Buka dengan PIN
+                    </button>
+                @endif
             @endif
-            <a href="{{ route('catatan.edit', $n) }}" aria-label="Ubah"><svg><use href="#i-edit"/></svg></a>
+            @if ($open)
+                <a href="{{ route('catatan.edit', $n) }}" aria-label="Ubah"><svg><use href="#i-edit"/></svg></a>
+            @endif
             <form class="inline" method="POST" action="{{ route('catatan.pin', $n) }}">
                 @csrf @method('PATCH')
                 <button type="submit" class="{{ $n->is_pinned ? 'on' : '' }}" aria-label="Sematkan">
@@ -27,9 +56,11 @@
                 </button>
             </form>
         </div>
-        <form class="inline" method="POST" action="{{ route('catatan.destroy', $n) }}" onsubmit="return confirm('Hapus catatan ini?')">
-            @csrf @method('DELETE')
-            <button type="submit" aria-label="Hapus"><svg><use href="#i-trash"/></svg></button>
-        </form>
+        @if ($open)
+            <form class="inline" method="POST" action="{{ route('catatan.destroy', $n) }}" onsubmit="return confirm('Hapus catatan ini?')">
+                @csrf @method('DELETE')
+                <button type="submit" aria-label="Hapus"><svg><use href="#i-trash"/></svg></button>
+            </form>
+        @endif
     </div>
 </article>

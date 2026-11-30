@@ -4,6 +4,10 @@
     $emo  = old('emotion', $note?->emotion ?? 'netral');
     $date = old('event_date', ($note?->event_at ?? now())->format('Y-m-d'));
     $time = old('event_time', ($note?->event_at ?? now())->format('H:i'));
+    $locked    = old() ? (bool) old('is_locked') : (bool) ($note?->is_locked ?? false);
+    $hasMain   = \App\Models\NotePin::where('user_id', auth()->id())->exists();
+    $hasCustom = (bool) $note?->custom_pin_hash;
+    $pinMode   = old('pin_mode', $hasCustom ? 'custom' : 'main');
 @endphp
 
 <form class="card" id="noteForm" method="POST" autocomplete="off" data-draft="{{ $note ? '0' : '1' }}"
@@ -69,9 +73,19 @@
             <div id="body" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Tuliskan peristiwa dengan tenang. Anda tidak harus menyelesaikan semuanya hari ini...">{!! old('content', $note?->content) !!}</div>
         </div>
 
+                <div class="pinbox" id="pinPanel" data-has-main="{{ $hasMain ? 1 : 0 }}" data-has-custom="{{ $hasCustom ? 1 : 0 }}" @unless ($locked) hidden @endunless>
+            <label class="rad"><input type="radio" name="pin_mode" value="main" @checked($pinMode === 'main')> Pakai PIN utama</label>
+            <label class="rad"><input type="radio" name="pin_mode" value="custom" @checked($pinMode === 'custom')> PIN khusus catatan ini</label>
+            <p class="sm" id="pinHint"></p>
+            <div class="dt" id="pinFields">
+                <input type="password" name="pin" inputmode="numeric" maxlength="4" placeholder="PIN 4 angka" autocomplete="new-password" aria-label="PIN">
+                <input type="password" name="pin_confirmation" inputmode="numeric" maxlength="4" placeholder="Ulangi PIN" autocomplete="new-password" aria-label="Ulangi PIN">
+            </div>
+        </div>
+
         <div class="foot">
             <div class="chk">
-                <label><input type="checkbox" name="is_locked" value="1" @checked(old() ? old('is_locked') : ($note?->is_locked ?? false))><svg><use href="#i-lock"/></svg>Kunci dengan PIN Tambahan</label>
+                <label><input type="checkbox" id="lockChk" name="is_locked" value="1" @checked($locked)><svg><use href="#i-lock"/></svg>Kunci dengan PIN Tambahan</label>
                 <label><input type="checkbox" name="hide_from_history" value="1" @checked(old() ? old('hide_from_history') : ($note?->hide_from_history ?? true))>Sembunyikan dari riwayat cepat</label>
             </div>
             <div class="acts">

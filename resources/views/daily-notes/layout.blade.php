@@ -21,8 +21,12 @@
     @if (session('success'))
         <div class="alert ok" role="status">{{ session('success') }}</div>
     @endif
+        @if (session('error'))
+        <div class="alert err" role="alert">{{ session('error') }}</div>
+    @endif
     @yield('content')
 </main>
 <script src="{{ asset('js/daily-notes.js') }}"></script>
+<script src="{{ asset('js/note-lock.js') }}"></script>
 </body>
 </html>

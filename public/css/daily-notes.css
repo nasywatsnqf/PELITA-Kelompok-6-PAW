@@ -109,3 +109,34 @@ label,.lbl{display:block;font-size:14px;font-weight:500;color:var(--maroon);marg
 .exp .b{display:flex;gap:14px;flex-wrap:wrap}
 
 @media (max-width:900px){.row{grid-template-columns:1fr}nav{gap:10px}nav a{font-size:15px;padding:6px 12px}.net{margin-left:0}.card-body{padding:20px}}
+
+/* Kunci PIN */
+[hidden]{display:none!important}
+.lh-r{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ghost span{display:block;height:9px;border-radius:4px;background:var(--line);margin:9px 0}
+.lockst{display:flex;align-items:center;gap:6px}
+.btn-open{font-weight:600}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.note p.snip,.note .full{max-width:720px}
+.note .full{color:var(--red);margin:0 0 10px;line-height:1.6}
+.note .full ul,.note .full ol{margin:6px 0;padding-left:22px}
+.more{background:none;border:0;padding:0;color:var(--red);font-size:13px;font-weight:600;cursor:pointer;margin-bottom:6px}
+.pinbox{background:var(--pink);border-radius:10px;padding:14px 16px;margin:-6px 0 22px}
+.pinbox .rad{display:inline-flex;align-items:center;gap:8px;margin:0 18px 8px 0;font-size:14px;cursor:pointer}
+.pinbox .rad input{accent-color:var(--maroon)}
+.pinbox .sm{font-size:13px;color:var(--muted);margin:0 0 8px}
+.pinbox .dt input{max-width:200px}
+.dlg{border:0;border-radius:16px;padding:24px;width:min(380px,92vw);color:var(--ink);background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg::backdrop{background:rgba(0,0,0,.45)}
+.dlg h3{margin:8px 0 2px;font-size:20px;color:var(--maroon);font-weight:600}
+.dlg .sm{font-size:13px;color:var(--muted);margin:0}
+.dlg-head{text-align:center}
+.dlg-head svg{font-size:26px;color:var(--maroon)}
+.pin-boxes{display:flex;gap:10px;justify-content:center;margin:16px 0 8px}
+.pin-boxes input{width:46px;height:52px;text-align:center;font-size:22px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pin-boxes input:focus{border:2px solid var(--red);outline:none}
+.pin-err{min-height:20px;margin:0 0 10px;text-align:center;font-size:13px;color:var(--red)}
+.dlg .acts{justify-content:center}
+.dlg .lk{display:block;margin:14px auto 0;background:none;border:0;color:var(--red);font-size:13px;font-weight:500;cursor:pointer}
+.dlg .fld{display:block;margin:12px 0 0;font-size:13px}
+.dlg .fld input{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:11px 14px;background:#fff}

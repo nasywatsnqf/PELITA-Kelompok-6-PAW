@@ -38,9 +38,17 @@
 
 <div class="list-h">
     <h2>Daftar Arsip Catatan</h2>
-    @if ($latest)
-        <span><svg><use href="#i-clock"/></svg>Diperbarui {{ $latest->diffForHumans() }}</span>
-    @endif
+    <div class="lh-r">
+        @if (\App\Support\NoteLock::anyOpen())
+            <form class="inline" method="POST" action="{{ route('catatan.lock-all') }}">
+                @csrf
+                <button type="submit" class="btn sec"><svg><use href="#i-lock"/></svg>Kunci semua</button>
+            </form>
+        @endif
+        @if ($latest)
+            <span><svg><use href="#i-clock"/></svg>Diperbarui {{ $latest->diffForHumans() }}</span>
+        @endif
+    </div>
 </div>
 
 <form class="search" method="GET" action="{{ route('catatan.index') }}" role="search">
@@ -81,4 +89,6 @@
         <button class="btn sec" type="button"><svg><use href="#i-folder"/></svg>Unduh Berkas Advokasi (.zip)</button>
     </div>
 </section>
+
+@include('daily-notes._pin_dialogs')
 @endsection
