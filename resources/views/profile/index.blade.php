@@ -561,6 +561,9 @@
                 flex-wrap: wrap;
             }
         }
+            .help-item .chevron {
+        display: none;
+        }
     </style>
 </head>
 <body>
