@@ -10,7 +10,7 @@
     $pinMode   = old('pin_mode', $hasCustom ? 'custom' : 'main');
 @endphp
 
-<form class="card" id="noteForm" method="POST" autocomplete="off" data-draft="{{ $note ? '0' : '1' }}"
+<form class="card" id="noteForm" method="POST" enctype="multipart/form-data" autocomplete="off" data-draft="{{ $note ? '0' : '1' }}"
       action="{{ $note ? route('catatan.update', $note) : route('catatan.store') }}">
     @csrf
     @if ($note) @method('PUT') @endif
@@ -70,10 +70,29 @@
                 <button type="button" class="chip" id="attach"><svg><use href="#i-clip"/></svg>Lampirkan Berkas/Foto Aman</button>
             </div>
             <input type="hidden" name="content" id="contentInput">
-            <div id="body" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Tuliskan peristiwa dengan tenang. Anda tidak harus menyelesaikan semuanya hari ini...">{!! old('content', $note?->content) !!}</div>
+            <div id="body" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Tuliskan peristiwa dengan tenang. Anda tidak harus menyelesaikan semuanya hari ini">{!! old('content', $note?->content) !!}</div>
         </div>
 
-                <div class="pinbox" id="pinPanel" data-has-main="{{ $hasMain ? 1 : 0 }}" data-has-custom="{{ $hasCustom ? 1 : 0 }}" @unless ($locked) hidden @endunless>
+                    <input type="file" id="fileInput" name="attachments[]" multiple hidden
+               accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.txt,.mp3,.m4a,.wav,.mp4">
+        <div class="files" id="fileList" aria-live="polite"></div>
+
+        @if ($note && $note->attachments->isNotEmpty())
+            <div class="files old">
+                <p class="sm">Lampiran tersimpan (centang untuk menghapus)</p>
+                @foreach ($note->attachments as $f)
+                    <label class="fchip">
+                        <input type="checkbox" name="remove_attachments[]" value="{{ $f->id }}">
+                        <svg><use href="#i-clip"/></svg>
+                        <a href="{{ route('catatan.attachment', $f) }}" target="_blank" rel="noopener">{{ $f->original_name }}</a>
+                        <span class="sm">{{ $f->size_label }}</span>
+                        <span class="rm">Hapus</span>
+                    </label>
+                @endforeach
+            </div>
+        @endif
+
+            <div class="pinbox" id="pinPanel" data-has-main="{{ $hasMain ? 1 : 0 }}" data-has-custom="{{ $hasCustom ? 1 : 0 }}" @unless ($locked) hidden @endunless>
             <label class="rad"><input type="radio" name="pin_mode" value="main" @checked($pinMode === 'main')> Pakai PIN utama</label>
             <label class="rad"><input type="radio" name="pin_mode" value="custom" @checked($pinMode === 'custom')> PIN khusus catatan ini</label>
             <p class="sm" id="pinHint"></p>

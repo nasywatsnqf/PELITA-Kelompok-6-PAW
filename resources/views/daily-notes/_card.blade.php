@@ -1,12 +1,11 @@
-@php 
-    $timeline = $timeline ?? false; @endphp
+@php
+    $timeline = $timeline ?? false;
     $open  = \App\Support\NoteLock::canView($n);
     $plain = $open ? $n->plain_content : '';
     $long  = $open && mb_strlen($plain) > 180;
     $left  = \App\Support\NoteLock::remaining($n);
 @endphp
-
-<article class="card note {{ $timeline ? 'tl-card' : ''}}">
+<article class="card note {{ $timeline ? 'tl-card' : '' }}">
     <div class="top">
         <span class="badge">
             <svg><use href="#i-{{ $n->category === 'kronologi' ? 'clock' : 'heart' }}"/></svg>
@@ -31,6 +30,21 @@
     @if ($n->emotion)
         <div class="cond"><svg><use href="#i-emo-{{ $n->emotion }}"/></svg>Kondisi: {{ \App\Models\DailyNote::EMOTIONS[$n->emotion] ?? $n->emotion }}</div>
     @endif
+
+        @if ($n->attachments->isNotEmpty())
+        @if ($open)
+            <div class="att">
+                @foreach ($n->attachments as $f)
+                    <a class="fchip" href="{{ route('catatan.attachment', $f) }}" target="_blank" rel="noopener">
+                        <svg><use href="#i-clip"/></svg><span class="fname">{{ $f->original_name }}</span><span class="sm">{{ $f->size_label }}</span>
+                    </a>
+                @endforeach
+            </div>
+        @else
+            <div class="cond"><svg><use href="#i-clip"/></svg>{{ $n->attachments->count() }} lampiran (terkunci)</div>
+        @endif
+    @endif
+
     <div class="bar">
         <div>
             @if ($n->is_locked)

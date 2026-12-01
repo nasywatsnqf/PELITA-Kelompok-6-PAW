@@ -90,14 +90,67 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Lampiran 
-    document.getElementById('attach').addEventListener('click', () => {
-        alert('Fitur lampiran berkas/foto akan ditambahkan pada tahap berikutnya.');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const MAX_SIZE = 5 * 1024 * 1024;
+    const MAX_FILES = 5;
+    let picked = [];
+
+    const sizeLabel = (n) => (n >= 1048576
+        ? (n / 1048576).toFixed(1) + ' MB'
+        : Math.max(1, Math.round(n / 1024)) + ' KB');
+
+    const syncInput = () => {
+        const dt = new DataTransfer();
+        picked.forEach((f) => dt.items.add(f));
+        fileInput.files = dt.files;
+    };
+
+    const renderFiles = () => {
+        fileList.innerHTML = '';
+        picked.forEach((f, i) => {
+            const chip = document.createElement('div');
+            chip.className = 'fchip';
+            chip.innerHTML = '<svg><use href="#i-clip"/></svg>';
+        
+            const name = document.createElement('span');
+            name.className = 'fname';
+            name.textContent = f.name;
+
+            const size = document.createElement('span');
+            size.className = 'sm';
+            size.textContent = sizeLabel(f.size);
+
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'x';
+            del.setAttribute('aria-label', 'Hapus ' + f.name);
+            del.textContent = '×';
+            del.addEventListener('click', () => { picked.splice(i, 1); syncInput(); renderFiles(); });
+
+            chip.append(name, size, del);
+            fileList.appendChild(chip);
+        });
+    };
+    document.getElementById('attach').addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', () => {
+        const problems = [];
+        [...fileInput.files].forEach((f) => {
+            if (f.size > MAX_SIZE) problems.push('“' + f.name + '” lebih dari 5 MB.');
+            else if (picked.length >= MAX_FILES) problems.push('Maksimal ' + MAX_FILES + ' berkas sekali unggah.');
+            else if (!picked.some((p) => p.name === f.name && p.size === f.size)) picked.push(f);
+        });
+        syncInput();
+        renderFiles();
+        if (problems.length) alert([...new Set(problems)].join('\n'));
     });
 
     // Batal 
     const cancel = document.getElementById('cancelBtn');
     if (cancel) cancel.addEventListener('click', () => {
         title.value = ''; body.innerHTML = ''; clearDraft();
+        picked = []; syncInput(); renderFiles();
     });
 
     // Submit

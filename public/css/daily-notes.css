@@ -140,3 +140,20 @@ label,.lbl{display:block;font-size:14px;font-weight:500;color:var(--maroon);marg
 .dlg .lk{display:block;margin:14px auto 0;background:none;border:0;color:var(--red);font-size:13px;font-weight:500;cursor:pointer}
 .dlg .fld{display:block;margin:12px 0 0;font-size:13px}
 .dlg .fld input{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:11px 14px;background:#fff}
+
+/* Lampiran */
+.files{display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 22px}
+.files:empty{display:none}
+.files.old{flex-direction:column;align-items:flex-start;gap:6px}
+.files>.sm{font-size:13px;color:var(--muted);margin:0}
+.att{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.fchip{display:inline-flex;align-items:center;gap:8px;background:var(--pink);color:var(--maroon);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500;max-width:100%}
+a.fchip{text-decoration:none}
+a.fchip:hover,.fchip a:hover{text-decoration:underline}
+.fchip a{color:inherit;text-decoration:none}
+.fchip .sm{font-size:12px;color:var(--muted)}
+.fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.fchip .x{background:none;border:0;color:var(--red);font-size:18px;line-height:1;padding:0 2px;cursor:pointer}
+.fchip input{accent-color:var(--maroon)}
+.fchip .rm{color:var(--red);font-weight:600}
+.fchip input:checked ~ a{text-decoration:line-through;opacity:.6}
