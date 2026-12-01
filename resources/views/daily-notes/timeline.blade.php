@@ -3,7 +3,7 @@
 
 @section('content')
 @php
-    $catLabel = ['kronolgi' => 'Kronologi Kejadian', 'curahan' => 'Curahan Hati', 'semua' => 'Semua kategori'][$category];
+    $catLabel = ['kronologi' => 'Kronologi Kejadian', 'curahan' => 'Curahan Hati', 'semua' => 'Semua kategori'][$category];
     $range = ($from || $to)
         ? ($from ? $from->translatedFormat('d M Y') : 'awal'). ' - '.($to ? $to->translatedFormat('d M Y') : 'sekarang')
         : 'Semua tanggal';

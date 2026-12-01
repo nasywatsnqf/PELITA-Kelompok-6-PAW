@@ -17,7 +17,7 @@ class NoteExportController extends Controller
             [$from, $to] = [$to, $from];
         }
 
-        $category = in_array($request->query('kateguri'), ['curahan', 'semua'], true)
+        $category = in_array($request->query('kategori'), ['curahan', 'semua'], true)
             ? $request->query('kategori')
             : 'kronologi';
 
