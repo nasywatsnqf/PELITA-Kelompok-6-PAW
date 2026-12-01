@@ -114,4 +114,4 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('catatan/{dailyNote}/pin', [DailyNoteController::class, 'togglePin'])
         ->name('catatan.pin');
-});
+    });    

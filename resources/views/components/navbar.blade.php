@@ -104,16 +104,16 @@
 
 <nav class="navbar">
     <div class="navbar-logo">
-        <a href="/">
+        <a href="{{ route('dashboard') }}">
             <img src="{{ asset('images/logo-pelita-navbar.png') }}" alt="Logo Pelita">
         </a>
     </div>
 
     <div class="navbar-menu">
-        <a href="/">Beranda</a>
-        <a href="#">Buat Laporan Khusus</a>
-        <a href="#">Catatan</a>
-        <a href="#">Whisper Wall</a>
+    <a href="{{ route('dashboard') }}">Beranda</a>
+    <a href="#">Buat Laporan Khusus</a>
+    <a href="#">Catatan</a>
+    <a href="#">Whisper Wall</a>
     </div>
 
     <a href="{{ route('profil') }}" class="navbar-profile">
