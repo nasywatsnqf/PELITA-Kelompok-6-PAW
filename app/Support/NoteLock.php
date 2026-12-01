@@ -2,12 +2,12 @@
 
 namespace App\Support;
 
-use App\Models\DailyNotes; 
+use App\Models\DailyNote; 
 
 class NoteLock 
 {
     public const OPEN_SECONDS = 600; //buka selama 10 menit
-    public const MAX_ATTEMPS = 5;
+    public const MAX_ATTEMPTS = 5;
     public const DECAY_SECONDS = 300; 
 
     public static function canView(DailyNote $note): bool
@@ -15,7 +15,7 @@ class NoteLock
         return ! $note->is_locked || self::remaining($note) > 0;
     }
 
-    public static function remaining(DailyNotes $note): int
+    public static function remaining(DailyNote $note): int
     {
         $until = session('note_unlocked', [])[$note->id] ?? 0;
 
@@ -23,6 +23,13 @@ class NoteLock
     }
 
     public static function open(DailyNote $note): void
+    {
+        $all = session('note_unlocked', []);
+        $all[$note->id] = time() + self::OPEN_SECONDS;
+        session(['note_unlocked' => $all]);
+    }
+
+    public static function close(DailyNote $note): void
     {
         $all = session('note_unlocked', []);
         unset($all[$note->id]);
