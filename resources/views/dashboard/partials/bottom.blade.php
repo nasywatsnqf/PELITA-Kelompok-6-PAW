@@ -190,6 +190,13 @@
         box-shadow: 0 0 0 3px #f3e5e5;
     }
 
+    /* Tombol panah kiri dan kanan */
+    .db-whisper-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
     .db-whisper-arrow {
         display: flex;
         align-items: center;
@@ -200,21 +207,31 @@
         border-radius: 50%;
         background: white;
         color: #702238;
+        font-size: 22px;
         cursor: pointer;
+        transition: .2s ease;
     }
 
     .db-whisper-arrow:hover {
-        background: #fff2f2;
+        background: #702238;
+        color: white;
+        transform: scale(1.08);
     }
 
+    /* Area kartu Whisper Wall */
     .db-whisper-track {
-        display: flex;
-        gap: 18px;
-        overflow-x: auto;
-        scroll-behavior: smooth;
-        scroll-snap-type: x mandatory;
-        padding: 3px 2px 15px;
-        scrollbar-width: thin;
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+    padding: 3px 2px 15px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    }
+
+    .db-whisper-track::-webkit-scrollbar {
+        display: none;
     }
 
     .db-whisper-card {
@@ -275,6 +292,7 @@
         flex: 1;
     }
 
+    /* Tombol reaksi */
     .db-whisper-footer {
         border-top: 1px solid #f2eaea;
         padding-top: 12px;
@@ -289,11 +307,30 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 5px 10px;
+        padding: 7px 11px;
+        border: none;
         border-radius: 20px;
         background: #fbf0e6;
         color: #8b394e;
-        font-size: 9px;
+        font-family: inherit;
+        font-size: 10px;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .db-whisper-stat:hover {
+        background: #f4dce2;
+        transform: translateY(-2px);
+    }
+
+    .db-whisper-stat:active {
+        transform: scale(.96);
+    }
+
+    .db-whisper-stat:focus-visible,
+    .db-whisper-arrow:focus-visible {
+        outline: 2px solid #702238;
+        outline-offset: 3px;
     }
 
     @media (max-width: 650px) {
@@ -402,13 +439,24 @@
                 ◷ Terbaru
             </span>
 
+        <div class="db-whisper-controls">
+            <!-- Tombol panah kiri -->
             <button type="button"
                     class="db-whisper-arrow"
-                    aria-label="Lihat cerita berikutnya"
-                    onclick="this.closest('.db-whisper-section').querySelector('.db-whisper-track').scrollBy({left: 330, behavior: 'smooth'})">
+                    data-whisper-direction="left"
+                    aria-label="Lihat cerita sebelumnya">
+                ‹
+            </button>
+
+            <!-- Tombol panah kanan -->
+            <button type="button"
+                    class="db-whisper-arrow"
+                    data-whisper-direction="right"
+                    aria-label="Lihat cerita berikutnya">
                 ›
             </button>
         </div>
+    </div>
 
         <div class="db-whisper-track">
 
@@ -428,10 +476,16 @@
                     tidak memikirkan semua hal sekaligus. Semoga besok
                     terasa lebih ringan.
                 </p>
-
                 <div class="db-whisper-footer">
-                    <span class="db-whisper-stat">♡ Pelukan Hangat&nbsp; 42</span>
-                    <span class="db-whisper-stat">♧ Tinggalkan Semangat&nbsp; 18</span>
+                    <button type="button" class="db-whisper-stat" data-whisper-action>
+                        ♡ Pelukan Hangat
+                        <span class="db-whisper-count">42</span>
+                    </button>
+
+                    <button type="button" class="db-whisper-stat" data-whisper-action>
+                        ♧ Tinggalkan Semangat
+                        <span class="db-whisper-count">18</span>
+                    </button>
                 </div>
             </article>
 
@@ -454,8 +508,15 @@
                 </p>
 
                 <div class="db-whisper-footer">
-                    <span class="db-whisper-stat">♡ Pelukan Hangat&nbsp; 56</span>
-                    <span class="db-whisper-stat">♧ Tinggalkan Semangat&nbsp; 31</span>
+                    <button type="button" class="db-whisper-stat" data-whisper-action>
+                        ♡ Pelukan Hangat
+                        <span class="db-whisper-count">56</span>
+                    </button>
+
+                    <button type="button" class="db-whisper-stat" data-whisper-action>
+                        ♧ Tinggalkan Semangat
+                        <span class="db-whisper-count">31</span>
+                    </button>
                 </div>
             </article>
 
@@ -478,8 +539,15 @@
                 </p>
 
                 <div class="db-whisper-footer">
-                    <span class="db-whisper-stat">♡ Pelukan Hangat&nbsp; 89</span>
-                    <span class="db-whisper-stat">♧ Tinggalkan Semangat&nbsp; 44</span>
+                    <button type="button" class="db-whisper-stat" data-whisper-action>
+                        ♡ Pelukan Hangat
+                        <span class="db-whisper-count">89</span>
+                    </button>
+
+                    <button type="button" class="db-whisper-stat" data-whisper-action>
+                        ♧ Tinggalkan Semangat
+                        <span class="db-whisper-count">44</span>
+                    </button>
                 </div>
             </article>
 
@@ -501,8 +569,15 @@
                 </p>
 
                 <div class="db-whisper-footer">
-                    <span class="db-whisper-stat">♡ Pelukan Hangat&nbsp; 34</span>
-                    <span class="db-whisper-stat">♧ Tinggalkan Semangat&nbsp; 12</span>
+                    <button type="button" class="db-whisper-stat" data-whisper-action>
+                        ♡ Pelukan Hangat
+                        <span class="db-whisper-count">34</span>
+                    </button>
+
+                    <button type="button" class="db-whisper-stat" data-whisper-action>
+                        ♧ Tinggalkan Semangat
+                        <span class="db-whisper-count">12</span>
+                    </button>
                 </div>
             </article>
 
@@ -511,3 +586,170 @@
     </section>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const whisperSection = document.querySelector('.db-whisper-section');
+
+    if (!whisperSection || whisperSection.dataset.initialized === 'true') {
+        return;
+    }
+
+    whisperSection.dataset.initialized = 'true';
+
+    const track = whisperSection.querySelector('.db-whisper-track');
+    const arrows = whisperSection.querySelectorAll('[data-whisper-direction]');
+    const originalCards = Array.from(track.querySelectorAll('.db-whisper-card'));
+
+    if (originalCards.length === 0) return;
+
+    // Gandakan kartu agar animasi dapat berjalan terus-menerus
+    originalCards.forEach(function (card) {
+        const clone = card.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+
+        // Tombol pada kartu duplikat tidak menerima interaksi
+        clone.querySelectorAll('button').forEach(function (button) {
+            button.disabled = true;
+        });
+
+        track.appendChild(clone);
+    });
+
+    let animationFrame;
+    let lastTime = 0;
+    let position = 0;
+    let isPaused = false;
+
+    // Kecepatan gerakan dalam pixel per detik
+    const speed = 18;
+
+    function animate(timestamp) {
+
+        if (!lastTime) {
+            lastTime = timestamp;
+        }
+
+        const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.05);
+        lastTime = timestamp;
+
+        if (!isPaused) {
+
+            position += speed * deltaTime;
+
+            // Kembali ke posisi awal setelah melewati satu putaran
+            const loopWidth = track.scrollWidth / 2;
+
+            if (position >= loopWidth) {
+                position = 0;
+            }
+
+            track.scrollLeft = position;
+        }
+
+        animationFrame = requestAnimationFrame(animate);
+    }
+
+    function startAnimation() {
+        if (animationFrame) {
+            cancelAnimationFrame(animationFrame);
+        }
+
+        lastTime = 0;
+        animationFrame = requestAnimationFrame(animate);
+    }
+
+    function pauseAnimation() {
+        isPaused = true;
+    }
+
+    function resumeAnimation() {
+        isPaused = false;
+        lastTime = 0;
+    }
+
+    // Animasi berhenti sementara ketika kursor berada di area Whisper Wall
+    whisperSection.addEventListener('mouseenter', pauseAnimation);
+    whisperSection.addEventListener('mouseleave', resumeAnimation);
+
+    // Berhenti sementara ketika pengguna berinteraksi dengan keyboard
+    whisperSection.addEventListener('focusin', pauseAnimation);
+
+    whisperSection.addEventListener('focusout', function (event) {
+        if (!whisperSection.contains(event.relatedTarget)) {
+            resumeAnimation();
+        }
+    });
+
+    // Tombol panah kiri dan kanan
+    arrows.forEach(function (arrow) {
+
+        arrow.addEventListener('click', function () {
+
+            pauseAnimation();
+
+            const direction = arrow.dataset.whisperDirection;
+            const distance = 320;
+
+            if (direction === 'right') {
+                position += distance;
+            } else {
+                position -= distance;
+            }
+
+            const loopWidth = track.scrollWidth / 2;
+
+            position = ((position % loopWidth) + loopWidth) % loopWidth;
+
+            track.scrollTo({
+                left: position,
+                behavior: 'smooth'
+            });
+
+            // Lanjutkan animasi setelah pengguna selesai menggunakan panah
+            setTimeout(function () {
+                resumeAnimation();
+            }, 700);
+
+        });
+
+    });
+
+    // Tombol Pelukan Hangat dan Tinggalkan Semangat
+    const reactionButtons = whisperSection.querySelectorAll(
+        '[data-whisper-action]'
+    );
+
+    reactionButtons.forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            const countElement = button.querySelector('.db-whisper-count');
+
+            if (!countElement) return;
+
+            const currentCount = parseInt(countElement.textContent, 10) || 0;
+
+            countElement.textContent = currentCount + 1;
+
+        });
+
+    });
+
+    // Hentikan animasi ketika tab browser tidak aktif
+    document.addEventListener('visibilitychange', function () {
+
+        if (document.hidden) {
+            pauseAnimation();
+        } else {
+            resumeAnimation();
+        }
+
+    });
+
+    // Mulai animasi
+    startAnimation();
+
+});
+</script>
