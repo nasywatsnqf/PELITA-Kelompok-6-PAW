@@ -58,7 +58,7 @@
 </form>
 
 @if ($notes->isEmpty())
-    <div class="empty">{{ $emptyMsg }}</div>>
+    <div class="empty">{{ $emptyMsg }}</div>
 @elseif ($filter === 'kronologi')
         <div class="tl">
         @foreach ($notes->groupBy(fn ($n) => $n->event_at->format('Y-m-d')) as $items)
@@ -77,18 +77,6 @@
         @include('daily-notes._card', ['n' => $n])
     @endforeach
 @endif
-
-<section class="exp">
-    <div>
-        <div class="tag"><svg><use href="#i-clock"/></svg>Integrasi Modul Pelaporan (Chessa) &amp; Advokasi Hukum</div>
-        <h2>Ekspor Linimasa untuk Laporan Resmi</h2>
-        <p>Pindahkan kronologi kejadian yang telah Anda catat langsung ke Formulir Laporan Resmi atau buat bundel dokumen pembuktian bertanda air (watermarked) untuk pendamping hukum/psikolog tanpa harus mengetik ulang.</p>
-    </div>
-    <div class="b">
-        <button class="btn pri" type="button">Kirim ke Modul Laporan</button>
-        <button class="btn sec" type="button"><svg><use href="#i-folder"/></svg>Unduh Berkas Advokasi (.zip)</button>
-    </div>
-</section>
 
 @include('daily-notes._pin_dialogs')
 @endsection
