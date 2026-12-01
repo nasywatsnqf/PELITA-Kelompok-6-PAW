@@ -110,10 +110,21 @@
     </div>
 
     <div class="navbar-menu">
-    <a href="{{ route('dashboard') }}">Beranda</a>
-    <a href="#">Buat Laporan Khusus</a>
-    <a href="#">Catatan</a>
-    <a href="#">Whisper Wall</a>
+    <a href="{{ route('dashboard') }}">
+        Beranda
+    </a>
+
+    <a href="{{ route('laporan.create') }}">
+        Buat Laporan Khusus
+    </a>
+
+    <a href="{{ route('catatan.index') }}">
+        Catatan
+    </a>
+
+    <a href="{{ route('whisper-wall.index') }}">
+        Whisper Wall
+    </a>
     </div>
 
     <a href="{{ route('profil') }}" class="navbar-profile">
