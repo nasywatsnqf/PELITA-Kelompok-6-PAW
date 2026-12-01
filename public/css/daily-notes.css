@@ -157,3 +157,35 @@ a.fchip:hover,.fchip a:hover{text-decoration:underline}
 .fchip input{accent-color:var(--maroon)}
 .fchip .rm{color:var(--red);font-weight:600}
 .fchip input:checked ~ a{text-decoration:line-through;opacity:.6}
+
+/* Bukti Linimasa */
+.exp-bar{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 22px}
+.exp-bar form{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:0}
+.exp-bar label{font-size:12px;color:var(--muted);margin:0 0 4px}
+.exp-bar input,.exp-bar select{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:#fff;min-width:140px}
+.exp-bar .push{display:flex;gap:10px;flex-wrap:wrap}
+
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:34px 40px 28px;max-width:860px;margin:0 auto;box-shadow:0 2px 14px rgba(0,0,0,.08);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid var(--maroon);padding-bottom:14px}
+.paper .ph h1{margin:0;font-size:26px}
+.paper .mt{font-size:12.5px;color:var(--muted);line-height:1.6;text-align:right}
+.paper .sum{background:rgba(247,207,168,.25);border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.7;margin:16px 0 6px}
+.paper .day{font-size:14px;font-weight:600;color:var(--maroon);letter-spacing:.4px;margin:22px 0 10px}
+.paper .it{display:grid;grid-template-columns:58px 16px 1fr;gap:10px;margin-bottom:14px;break-inside:avoid}
+.paper .tm{text-align:right;font-size:13px;font-weight:600;color:var(--red);padding-top:2px}
+.paper .dt{position:relative}
+.paper .dt::before{content:"";position:absolute;left:7px;top:0;bottom:-18px;border-left:2px solid var(--line)}
+.paper .dt i{position:relative;display:block;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--maroon);margin-top:3px}
+.paper .it h4{margin:0 0 4px;font-size:15px;font-weight:600}
+.paper .body{font-size:13.5px;line-height:1.65}
+.paper .body ul,.paper .body ol{margin:4px 0;padding-left:20px}
+.paper .mm{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.paper .pf{border-top:1px solid var(--line);margin-top:20px;padding-top:10px;font-size:12px;color:var(--muted)}
+
+@page{size:A4;margin:16mm}
+@media print{
+    nav,.exp-bar,.alert{display:none!important}
+    main{max-width:none;padding:0}
+    .paper{border:0;box-shadow:none;padding:0;max-width:none}
+}
+@media (max-width:600px){.paper{padding:22px 18px}.paper .ph{flex-direction:column}.paper .mt{text-align:left}.paper .it{grid-template-columns:44px 14px 1fr}}

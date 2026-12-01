@@ -7,8 +7,7 @@
         <h1>Catatan Aman &amp; Kronologi Peristiwa</h1>
         <p>Ruang privat untuk mencatat kronologi kejadian secara detail atau sekadar menuangkan isi hati. Catatan ini dienkripsi dan hanya dapat diakses oleh Anda.</p>
     </div>
-    <button class="btn pri" type="button"><svg><use href="#i-check"/></svg>Ekspor Bukti Linimasa</button>
-</div>
+    <a class="btn pri" href="{{ route('catatan.timeline') }}"><svg><use href="#i-check"/></svg>Ekspor Bukti Linimasa</a></div>
 
 @include('daily-notes._form')
 
