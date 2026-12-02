@@ -289,31 +289,7 @@
 <body>
 
 <!-- NAVBAR -->
-<nav class="navbar">
-    <div class="nav-brand">
-        <img src="{{ asset('images/logo-pelita.png') }}" alt="Pelita">
-    </div>
-
-    <div class="nav-menu">
-        <a href="#">Beranda</a>
-
-        <a href="{{ route('laporan.create') }}" class="active">
-            Buat Laporan Khusus
-        </a>
-
-        <a href="#">Catatan</a>
-        <a href="#">Whisper Wall</a>
-
-        <a href="#" class="nav-profile" aria-label="Profil">
-            <svg width="15" height="15" viewBox="0 0 24 24"
-                 fill="none" stroke="currentColor"
-                 stroke-width="1.8" stroke-linecap="round">
-                <circle cx="12" cy="8" r="3.5"/>
-                <path d="M5 21c0-4 2.8-6.5 7-6.5s7 2.5 7 6.5"/>
-            </svg>
-        </a>
-    </div>
-</nav>
+@include('components.navbar')
 
 <div class="container">
 

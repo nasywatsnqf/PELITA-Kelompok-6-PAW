@@ -9,14 +9,7 @@
 </head>
 <body>
 @include('daily-notes._icons')      
-<nav>
-    <a href="{{ route('catatan.index') }}" class="logo"><img src="{{ asset('images/logo-pelita.svg') }}" alt="Pelita"></a>
-    <a href="#">Beranda</a>
-    <a href="#">Buat Laporan Khusus</a>
-    <a href="{{ route('catatan.index') }}" class="on" aria-current="page">Catatan</a>
-    <a href="#">Whisper wall</a>
-    <div class="user">{{ auth()->user()->name }} <svg><use href="#i-user"/></svg></div>
-</nav>
+@include('components.navbar')
 <main>
     @if (session('success'))
         <div class="alert ok" role="status">{{ session('success') }}</div>

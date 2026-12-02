@@ -514,20 +514,7 @@ button {
 
 <body>
 
-<nav>
-    <div class="logo">
-    <img src="{{ asset('images/logo-pelita.png') }}" alt="Logo PELITA">
-    </div>
-
-    <div class="menu">
-        <a href="#">Beranda</a>
-        <a href="#" class="active">Buat Laporan Khusus</a>
-        <a href="{{ route('laporan.index') }}">Catatan</a>
-        <a href="#">Whisper Wall</a>
-    </div>
-
-    <div class="profile">👤</div>
-</nav>
+@include('components.navbar')
 
 <main class="page">
 
