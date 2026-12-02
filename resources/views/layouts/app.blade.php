@@ -7,24 +7,29 @@
     <title>@yield('title', 'PELITA')</title>
 
     <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- CSS halaman -->
-     <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
+    <!-- CSS Whisper Wall -->
+    <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
+
+    <!-- CSS Halaman -->
     @stack('styles')
 </head>
 <body>
 
-    <!-- Navbar PELITA -->
+    <!-- Navbar Bersama PELITA -->
     @include('components.navbar')
 
-    <!-- Konten halaman -->
+    <!-- Konten Halaman -->
     @yield('content')
 
-    <!-- JavaScript halaman -->
+    <!-- JavaScript Halaman -->
     @stack('scripts')
 
 </body>
