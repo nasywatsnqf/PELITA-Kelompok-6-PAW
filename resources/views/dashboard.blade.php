@@ -175,7 +175,6 @@
     <main class="dashboard-container">
         @include('dashboard.partials.top')
 
-        {{-- Bagian bawah dikerjakan temanmu. File boleh ditambahkan nanti. --}}
         @includeIf('dashboard.partials.bottom')
     </main>
 

@@ -50,49 +50,18 @@
         </div>
     </div>
 
-    <div class="carousel" id="carousel">
-        @forelse ($posts as $post)
-            <article class="card"
-                    data-id="{{ $post->id }}"
-                    data-content="{{ $post->content }}"
-                    data-anon="{{ $post->is_anonymous ? 1 : 0 }}"
-                    data-update-url="{{ route('whisper-wall.update', $post->id) }}">
-                <div class="card-head">
-                    <span class="hash"><i class="bi bi-hash"></i></span>
-                    <div class="who">
-                        <strong>{{ $post->is_anonymous ? 'Anonim #' . $post->id : ($post->user->name ?? 'Pengguna') }}</strong>
-                        <small>{{ $post->created_at->diffForHumans() }}</small>
-                    </div>
+        <div class="carousel" id="carousel">
+        @foreach ($myPosts as $post)
+            @include('whisper-wall._post', ['post' => $post, 'mine' => true])
+        @endforeach
 
-                    @auth
-                        @if ($post->user_id === auth()->id())
-                            <div class="card-tools">
-                                <button type="button" class="tool-btn btn-edit" title="Edit"><i class="bi bi-pencil"></i></button>
-                                <form method="POST" action="{{ route('whisper-wall.destroy', $post->id) }}"
-                                        onsubmit="return confirm('Hapus cerita ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="tool-btn" title="Hapus"><i class="bi bi-trash"></i></button>
-                                </form>
-                            </div>
-                        @endif
-                    @endauth
-                </div>
+        @foreach ($otherPosts as $post)
+            @include('whisper-wall._post', ['post' => $post, 'mine' => false])
+        @endforeach
 
-                <p class="card-body">{{ $post->content }}</p>
-
-                <div class="card-actions">
-                    <button type="button" class="react" data-url="{{ route('whisper-wall.react', [$post->id, 'hug']) }}">
-                        <i class="bi bi-heart"></i> Pelukan Hangat <span>{{ $post->hug_count }}</span>
-                    </button>
-                    <button type="button" class="react" data-url="{{ route('whisper-wall.react', [$post->id, 'support']) }}">
-                        <i class="bi bi-people"></i> Tinggalkan Semangat <span>{{ $post->support_count }}</span>
-                    </button>
-                </div>
-            </article>
-        @empty
-            <p class="empty">Belum ada cerita. Jadilah yang pertama berbagi.</p>
-        @endforelse
+        @foreach ($dummyPosts as $d)
+            @include('whisper-wall._dummy', ['d' => $d])
+        @endforeach
     </div>
 
     <p class="hint">Geser ke samping untuk menjelajahi cerita lainnya <i class="bi bi-hand-index-thumb"></i></p>
@@ -179,6 +148,17 @@
 
     // Reaksi (satu pendengar untuk semua kartu, termasuk salinan)
     carousel.addEventListener('click', async (e) => {
+        // Cerita contoh angka hanya bertambah di layar, tidak disimpan
+        const demo = e.target.closest('.react-demo');
+        if (demo) {
+            if (demo.disabled) return;
+            const s = demo.querySelector('span');
+            s.textContent = (parseInt(s.textContent, 10) || 0) + 1;
+            demo.classList.add('reacted');
+            demo.disabled = true;
+            return;
+        }
+
         const btn = e.target.closest('.react');
         if (!btn || btn.disabled) return;
 

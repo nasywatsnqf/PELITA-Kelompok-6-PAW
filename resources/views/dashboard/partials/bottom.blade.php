@@ -1,3 +1,7 @@
+@php
+    $whisperPosts = $whisperPosts ?? collect();
+    $dummyPosts   = $dummyPosts ?? collect(\App\Support\WhisperDummy::posts());
+@endphp
 
 <style>
     /* DASHBOARD BOTTOM */
@@ -387,128 +391,63 @@
         </div>
     </div>
 
-        <div class="db-whisper-track">
+                <div class="db-whisper-track">
 
-            <!-- POSTINGAN 1 -->
-            <article class="db-whisper-card">
-                <div class="db-whisper-card-header">
-                    <div class="db-whisper-avatar">#</div>
-                    <div class="db-whisper-author">
-                        <strong>Anonim #248</strong>
-                        <small>15 menit yang lalu</small>
+            {{-- Cerita asli dari semua pengguna --}}
+            @foreach ($whisperPosts as $post)
+                <article class="db-whisper-card">
+                    <div class="db-whisper-card-header">
+                        <div class="db-whisper-avatar">#</div>
+                        <div class="db-whisper-author">
+                            <strong>{{ $post->is_anonymous ? 'Anonim #' . $post->id : ($post->user->name ?? 'Pengguna') }}</strong>
+                            <small>{{ $post->created_at->diffForHumans() }}</small>
+                        </div>
                     </div>
-                </div>
 
-                <p class="db-whisper-content">
-                    Rasanya lelah sekali menghadapi hari yang panjang.
-                    Kadang aku hanya ingin beristirahat sejenak dan
-                    tidak memikirkan semua hal sekaligus. Semoga besok
-                    terasa lebih ringan.
-                </p>
-                <div class="db-whisper-footer">
-                    <button type="button" class="db-whisper-stat" data-whisper-action>
-                        ♡ Pelukan Hangat
-                        <span class="db-whisper-count">42</span>
-                    </button>
+                    <p class="db-whisper-content">{{ $post->content }}</p>
 
-                    <button type="button" class="db-whisper-stat" data-whisper-action>
-                        ♧ Tinggalkan Semangat
-                        <span class="db-whisper-count">18</span>
-                    </button>
-                </div>
-            </article>
+                    <div class="db-whisper-footer">
+                        <button type="button" class="db-whisper-stat" data-whisper-action
+                                data-url="{{ route('whisper-wall.react', [$post->id, 'hug']) }}">
+                            ♡ Pelukan Hangat
+                            <span class="db-whisper-count">{{ $post->hug_count }}</span>
+                        </button>
 
-
-            <!-- POSTINGAN 2 -->
-            <article class="db-whisper-card">
-                <div class="db-whisper-card-header">
-                    <div class="db-whisper-avatar">#</div>
-                    <div class="db-whisper-author">
-                        <strong>Anonim #247</strong>
-                        <small>45 menit yang lalu</small>
+                        <button type="button" class="db-whisper-stat" data-whisper-action
+                                data-url="{{ route('whisper-wall.react', [$post->id, 'support']) }}">
+                            ♧ Tinggalkan Semangat
+                            <span class="db-whisper-count">{{ $post->support_count }}</span>
+                        </button>
                     </div>
-                </div>
+                </article>
+            @endforeach
 
-                <p class="db-whisper-content">
-                    Hari ini aku sempat merasa gagal karena rencana
-                    yang sudah disusun tidak berjalan sesuai harapan.
-                    Tapi aku ingin mencoba lagi dan percaya bahwa
-                    proses kecil tetap berarti.
-                </p>
-
-                <div class="db-whisper-footer">
-                    <button type="button" class="db-whisper-stat" data-whisper-action>
-                        ♡ Pelukan Hangat
-                        <span class="db-whisper-count">56</span>
-                    </button>
-
-                    <button type="button" class="db-whisper-stat" data-whisper-action>
-                        ♧ Tinggalkan Semangat
-                        <span class="db-whisper-count">31</span>
-                    </button>
-                </div>
-            </article>
-
-
-            <!-- POSTINGAN 3 -->
-            <article class="db-whisper-card">
-                <div class="db-whisper-card-header">
-                    <div class="db-whisper-avatar">#</div>
-                    <div class="db-whisper-author">
-                        <strong>Anonim #246</strong>
-                        <small>2 jam yang lalu</small>
+            {{-- Cerita contoh --}}
+            @foreach ($dummyPosts as $d)
+                <article class="db-whisper-card">
+                    <div class="db-whisper-card-header">
+                        <div class="db-whisper-avatar">#</div>
+                        <div class="db-whisper-author">
+                            <strong>{{ $d['name'] }}</strong>
+                            <small>{{ $d['time'] }}</small>
+                        </div>
                     </div>
-                </div>
 
-                <p class="db-whisper-content">
-                    Sudah lama aku berusaha menyesuaikan diri dengan
-                    lingkungan baru. Tidak selalu mudah, tetapi aku
-                    mulai belajar bahwa meminta bantuan bukan berarti
-                    aku lemah.
-                </p>
+                    <p class="db-whisper-content">{{ $d['content'] }}</p>
 
-                <div class="db-whisper-footer">
-                    <button type="button" class="db-whisper-stat" data-whisper-action>
-                        ♡ Pelukan Hangat
-                        <span class="db-whisper-count">89</span>
-                    </button>
+                    <div class="db-whisper-footer">
+                        <button type="button" class="db-whisper-stat" data-whisper-action>
+                            ♡ Pelukan Hangat
+                            <span class="db-whisper-count">{{ $d['hug'] }}</span>
+                        </button>
 
-                    <button type="button" class="db-whisper-stat" data-whisper-action>
-                        ♧ Tinggalkan Semangat
-                        <span class="db-whisper-count">44</span>
-                    </button>
-                </div>
-            </article>
-
-
-            <!-- POSTINGAN 4 -->
-            <article class="db-whisper-card">
-                <div class="db-whisper-card-header">
-                    <div class="db-whisper-avatar">#</div>
-                    <div class="db-whisper-author">
-                        <strong>Anonim #245</strong>
-                        <small>3 jam yang lalu</small>
+                        <button type="button" class="db-whisper-stat" data-whisper-action>
+                            ♧ Tinggalkan Semangat
+                            <span class="db-whisper-count">{{ $d['support'] }}</span>
+                        </button>
                     </div>
-                </div>
-
-                <p class="db-whisper-content">
-                    Setiap orang punya waktu dan jalannya masing-masing.
-                    Tidak apa-apa berjalan perlahan selama kita tetap
-                    berusaha menjaga diri dan terus melangkah.
-                </p>
-
-                <div class="db-whisper-footer">
-                    <button type="button" class="db-whisper-stat" data-whisper-action>
-                        ♡ Pelukan Hangat
-                        <span class="db-whisper-count">34</span>
-                    </button>
-
-                    <button type="button" class="db-whisper-stat" data-whisper-action>
-                        ♧ Tinggalkan Semangat
-                        <span class="db-whisper-count">12</span>
-                    </button>
-                </div>
-            </article>
+                </article>
+            @endforeach
 
         </div>
 
@@ -645,22 +584,42 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-    // Tombol Pelukan Hangat dan Tinggalkan Semangat
-    const reactionButtons = whisperSection.querySelectorAll(
-        '[data-whisper-action]'
-    );
+        // Tombol Pelukan Hangat dan Tinggalkan Semangat
+    const reactionButtons = whisperSection.querySelectorAll('[data-whisper-action]');
 
     reactionButtons.forEach(function (button) {
 
-        button.addEventListener('click', function () {
+        button.addEventListener('click', async function () {
 
             const countElement = button.querySelector('.db-whisper-count');
+            if (!countElement || button.disabled) return;
 
-            if (!countElement) return;
+            const url = button.dataset.url;
 
-            const currentCount = parseInt(countElement.textContent, 10) || 0;
+            // Cerita contoh: angka hanya bertambah di layar
+            if (!url) {
+                countElement.textContent = (parseInt(countElement.textContent, 10) || 0) + 1;
+                button.disabled = true;
+                return;
+            }
 
-            countElement.textContent = currentCount + 1;
+            // Cerita asli: disimpan ke database
+            button.disabled = true;
+
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                countElement.textContent = data.count;
+            } else {
+                button.disabled = false;
+            }
 
         });
 

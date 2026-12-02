@@ -145,3 +145,6 @@
     .card { flex-basis: 85%; }
     .hero h1 { font-size: 2.2rem; }
 }
+
+.mine-tag { font-size: .65rem; font-weight: 600; color: var(--maroon); background: var(--chip); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.card.mine { border-color: var(--crimson); }

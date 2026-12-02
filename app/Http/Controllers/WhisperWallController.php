@@ -4,12 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Models\WhisperWall;
 use Illuminate\Http\Request;
+use App\Support\WhisperDummy;
 
 class WhisperWallController extends Controller {
     public function index() {
-        $posts = WhisperWall::with('user')->latest()->take(20)->get();
+        $userId = auth()->id();
 
-        return view('whisper-wall.index', compact('posts'));
+        // Cerita sendiri (kosong kalau belum login)
+        $myPosts = $userId
+            ? WhisperWall::with('user')->where('user_id', $userId)->latest()->take(20)->get()
+            : collect();
+
+        // Cerita user lain (termasuk yang user_id-nya kosong)
+        $otherPosts = WhisperWall::with('user')
+            ->when($userId, fn ($q) => $q->where(
+                fn ($w) => $w->whereNull('user_id')->orWhere('user_id', '!=', $userId)
+            ))
+            ->latest()->take(30)->get();
+
+        $dummyPosts = collect(WhisperDummy::posts());
+
+        return view('whisper-wall.index', compact('myPosts', 'otherPosts', 'dummyPosts'));
     }
 
     public function store(Request $request) {
