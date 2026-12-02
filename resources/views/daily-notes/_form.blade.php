@@ -105,7 +105,6 @@
         <div class="foot">
             <div class="chk">
                 <label><input type="checkbox" id="lockChk" name="is_locked" value="1" @checked($locked)><svg><use href="#i-lock"/></svg>Kunci dengan PIN Tambahan</label>
-                <label><input type="checkbox" name="hide_from_history" value="1" @checked(old() ? old('hide_from_history') : ($note?->hide_from_history ?? true))>Sembunyikan dari riwayat cepat</label>
             </div>
             <div class="acts">
                 @if ($note)

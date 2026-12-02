@@ -10,6 +10,7 @@ use App\Http\Controllers\NotePinController;
 use App\Http\Controllers\NoteAttachmentController;
 use App\Http\Controllers\NoteExportController;
 use App\Http\Controllers\WhisperWallController;
+use App\Http\Controllers\DashboardController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -71,9 +72,8 @@ Route::prefix('whisper-wall')->name('whisper-wall.')->group(function () {
 Route::middleware('auth')->group(function () {
 
     // Dashboard
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 
     // Profil
     Route::get('/profil', [ProfileController::class, 'index'])

@@ -168,7 +168,6 @@ class DailyNoteController extends Controller
             'event_at'          => Carbon::parse($data['event_date'].' '.$data['event_time']),
             'is_locked'         => $locked,
             'custom_pin_hash'   => $customHash,
-            'hide_from_history' => $request->boolean('hide_from_history'),
         ];
     }
 

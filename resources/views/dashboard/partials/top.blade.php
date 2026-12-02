@@ -8,18 +8,18 @@
         </p>
     </div>
 
-    <div class="dashboard-stats" aria-label="Statistik aktivitas">
+        <div class="dashboard-stats" aria-label="Statistik aktivitas">
         <div class="dashboard-stat">
-            <strong>1</strong>
+            <strong>{{ $laporanAktif }}</strong>
             <span>Laporan Aktif</span>
         </div>
         <div class="dashboard-stat">
-            <strong>3</strong>
+            <strong>{{ $catatanAman }}</strong>
             <span>Catatan Aman</span>
         </div>
         <div class="dashboard-stat">
-            <strong>12</strong>
-            <span>Lentera Harapan</span>
+            <strong>{{ $whisperWall }}</strong>
+            <span>Whisper Wall</span>
         </div>
     </div>
 </section>
