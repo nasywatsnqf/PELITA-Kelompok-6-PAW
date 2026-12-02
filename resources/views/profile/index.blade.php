@@ -358,7 +358,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 0;
         }
 
         .activity-card-heading .card-icon,
@@ -388,40 +388,6 @@
             font-size: 8px;
             text-decoration: none;
             white-space: nowrap;
-        }
-
-        .activity-summary {
-            min-height: 122px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            border-radius: 10px;
-            background: #fff6e9;
-            text-align: center;
-        }
-
-        .activity-summary svg {
-            width: 25px;
-            height: 25px;
-            margin-bottom: 9px;
-            color: #792638;
-        }
-
-        .activity-summary h4 {
-            margin: 0 0 5px;
-            color: #792638;
-            font-size: 10px;
-            font-weight: 600;
-        }
-
-        .activity-summary p {
-            max-width: 205px;
-            margin: 0;
-            color: #957d83;
-            font-size: 8px;
-            line-height: 1.6;
         }
 
         /* Pusat bantuan */
@@ -459,6 +425,7 @@
         }
 
         .help-item .chevron {
+            display: none;
             width: 12px;
             height: 12px;
             margin-left: auto;
@@ -560,9 +527,6 @@
                 justify-content: flex-start;
                 flex-wrap: wrap;
             }
-        }
-            .help-item .chevron {
-        display: none;
         }
     </style>
 </head>
@@ -684,6 +648,7 @@
                     <span>Bulan Ini</span>
                 </div>
 
+                <!-- Ringkasan Ruang Aman -->
                 <div class="card">
                     <div class="activity-card-heading">
                         <span class="card-icon" aria-hidden="true">
@@ -699,19 +664,7 @@
                         </div>
                         <a href="{{ route('catatan.index') }}" class="text-link">Buka Catatan →</a>
                     </div>
-
-                    <div class="activity-summary">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M4 10.5 6.5 4h11L20 10.5"/>
-                            <path d="M3 10.5h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                            <path d="M9 14h6"/>
-                        </svg>
-                        <h4>Belum ada aktivitas</h4>
-                        <p>
-                            Setelah menggunakan fitur PELITA, aktivitas Anda akan muncul di sini.
-                        </p>
-                    </div>
-                </div>
+                </div> <!-- ← INI penutup card yang tadi hilang -->
 
                 <!-- Pusat Bantuan -->
                 <div class="card">
@@ -740,13 +693,7 @@
                         </div>
 
                         <div class="help-item">
-                            <svg class="help-icon" viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.7"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true">
+                            <svg class="help-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m14 4 6 6"/>
                                 <path d="m12 6 6 6"/>
                                 <path d="m15 9 3-3"/>
