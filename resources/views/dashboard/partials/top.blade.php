@@ -32,7 +32,8 @@
     </div>
 
     <div class="quick-grid">
-        <a href="#" class="quick-card">
+        <!-- Kartu 1: Buat Laporan -->
+        <a href="{{ route('laporan.create') }}" class="quick-card">
             <span class="quick-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3 19 6v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z"/>
@@ -47,7 +48,8 @@
             </span>
         </a>
 
-        <a href="#" class="quick-card">
+        <!-- Kartu 2: Catatan -->
+        <a href="{{ route('catatan.index') }}" class="quick-card">
             <span class="quick-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 5h16M4 10h11M4 15h7"/>
@@ -62,7 +64,8 @@
             </span>
         </a>
 
-        <a href="#" class="quick-card">
+        <!-- Kartu 3: Whisper Wall -->
+        <a href="{{ route('whisper-wall.index') }}" class="quick-card">
             <span class="quick-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>

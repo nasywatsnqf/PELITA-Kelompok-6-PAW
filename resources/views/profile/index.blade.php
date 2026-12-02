@@ -697,7 +697,7 @@
                             <h3>Ringkasan Ruang Aman</h3>
                             <p>Kemajuan perjalanan ketenangan diri Anda</p>
                         </div>
-                        <a href="#" class="text-link">Buka Catatan →</a>
+                        <a href="{{ route('catatan.index') }}" class="text-link">Buka Catatan →</a>
                     </div>
 
                     <div class="activity-summary">
