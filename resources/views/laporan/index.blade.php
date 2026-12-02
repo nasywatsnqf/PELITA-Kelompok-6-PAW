@@ -13,7 +13,7 @@
 
         body {
             margin: 0;
-            padding: 24px;
+            padding: 0x;
             font-family: Arial, sans-serif;
             color: #702536;
             background: #fff9fa;
@@ -227,53 +227,9 @@
             text-align: center;
             color: #a56b77;
         }
-        .navbar {
-            width: 100%;
-            height: 78px;
-            padding: 0 5%;
-            background: white;
-            border-bottom: 1px solid #f1e6e9;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .nav-brand img {
-            width: 180px;
-            height: auto;
-        }
-
-        .nav-menu {
-            display: flex;
-            align-items: center;
-            gap: 30px;
-        }
-
-        .nav-menu a {
-            color: #914b5e;
-            text-decoration: none;
-            font-size: 13px;
-        }
-
-        .nav-menu a.active {
-            color: #641c32;
-            font-weight: bold;
-        }
-
-        .nav-profile {
-            width: 37px;
-            height: 37px;
-            border-radius: 50%;
-            background: #f8edf0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+        
         /* RESPONSIVE */
         @media (max-width: 650px) {
-            body {
-                padding: 12px;
-            }
 
             .container {
                 padding: 20px 14px;
