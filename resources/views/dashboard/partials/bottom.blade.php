@@ -1,0 +1,643 @@
+@php
+    $whisperPosts = $whisperPosts ?? collect();
+    $dummyPosts   = $dummyPosts ?? collect(\App\Support\WhisperDummy::posts());
+@endphp
+
+<style>
+    /* DASHBOARD BOTTOM */
+    .db-bottom {
+        width: 90%;
+        max-width: 1100px;
+        margin: 25px auto 50px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #702238;
+    }
+
+    .db-case-card {
+        padding: 22px 20px 18px;
+        background: #fff;
+        border: 1px solid #eee9e9;
+        border-radius: 12px;
+        box-shadow: 0 2px 5px rgba(0,0,0,.035);
+        margin-bottom: 12px;
+    }
+
+    .db-case-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f1eded;
+    }
+
+    .db-eyebrow {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        margin-bottom: 5px;
+    }
+
+    .db-case-header h3 {
+        font-size: 15px;
+        margin: 0;
+    }
+
+    .db-case-meta {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 10px;
+    }
+
+    .db-ticket {
+        background: #f9e8ec;
+        padding: 6px 9px;
+        border-radius: 4px;
+        color: #702238;
+    }
+
+    .db-status {
+        background: #fff0cc;
+        color: #795015;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .db-privacy {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        margin: 18px 0;
+        border-radius: 7px;
+        background: #fff2ce;
+        color: #a34b4b;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .db-privacy svg {
+        flex-shrink: 0;
+    }
+
+    .db-timeline {
+        position: relative;
+        padding-left: 19px;
+    }
+
+    .db-timeline::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        bottom: 13px;
+        left: 7px;
+        width: 2px;
+        background: #e5e8ed;
+    }
+
+    .db-timeline-item {
+        position: relative;
+        padding-bottom: 17px;
+    }
+
+    .db-timeline-dot {
+        position: absolute;
+        left: -19px;
+        top: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #e2e6f1;
+        border: 3px solid #e2e6f1;
+        z-index: 1;
+    }
+
+    .db-timeline-item.done .db-timeline-dot {
+        background: #702238;
+        border-color: #702238;
+    }
+
+    .db-timeline-item.active .db-timeline-dot {
+        background: #fff;
+        border: 4px solid #c34b66;
+        box-shadow: 0 0 0 3px #f7dce3;
+    }
+
+    .db-timeline-title {
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 5px;
+        line-height: 1.5;
+    }
+
+    .db-timeline-date {
+        font-size: 9px;
+        font-weight: 400;
+        color: #a65b67;
+        margin-left: 5px;
+    }
+
+    .db-timeline-text {
+        color: #b34a5e;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .db-timeline-item.pending .db-timeline-title,
+    .db-timeline-item.pending .db-timeline-text {
+        color: #bd929c;
+    }
+
+    .db-history-link {
+        display: inline-block;
+        margin-top: 2px;
+        padding: 7px 13px;
+        color: #a13d58;
+        border: 1px solid #d8cbd0;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 10px;
+        background: white;
+    }
+
+    .db-history-link:hover {
+        background: #fff5f5;
+    }
+
+    /* WHISPER WALL */
+    .db-whisper-section {
+        position: relative;
+        margin-top: 14px;
+    }
+
+    .db-whisper-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    .db-whisper-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 17px;
+        border-radius: 25px;
+        background: #702238;
+        color: white;
+        font-size: 11px;
+        font-weight: 600;
+        box-shadow: 0 0 0 3px #f3e5e5;
+    }
+
+    /* Tombol panah kiri dan kanan */
+    .db-whisper-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .db-whisper-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid #f0e5e5;
+        border-radius: 50%;
+        background: white;
+        color: #702238;
+        font-size: 22px;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .db-whisper-arrow:hover {
+        background: #702238;
+        color: white;
+        transform: scale(1.08);
+    }
+
+    /* Area kartu Whisper Wall */
+    .db-whisper-track {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+    padding: 3px 2px 15px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    }
+
+    .db-whisper-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .db-whisper-card {
+        flex: 0 0 305px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 19px;
+        min-height: 330px;
+        background: white;
+        border: 1px solid #f0e3e5;
+        border-radius: 13px;
+        box-shadow: 0 3px 10px rgba(0,0,0,.035);
+        scroll-snap-align: start;
+    }
+
+    .db-whisper-card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .db-whisper-avatar {
+        width: 27px;
+        height: 27px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        background: #fbf0e6;
+        color: #ad5265;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .db-whisper-author {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .db-whisper-author strong {
+        display: block;
+        font-size: 11px;
+    }
+
+    .db-whisper-author small {
+        display: block;
+        font-size: 9px;
+        color: #9b858a;
+        margin-top: 2px;
+    }
+
+    .db-whisper-content {
+        color: #44383b;
+        font-size: 12px;
+        line-height: 1.75;
+        flex: 1;
+    }
+
+    /* Tombol reaksi */
+    .db-whisper-footer {
+        border-top: 1px solid #f2eaea;
+        padding-top: 12px;
+        margin-top: 15px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+    }
+
+    .db-whisper-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 11px;
+        border: none;
+        border-radius: 20px;
+        background: #fbf0e6;
+        color: #8b394e;
+        font-family: inherit;
+        font-size: 10px;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .db-whisper-stat:hover {
+        background: #f4dce2;
+        transform: translateY(-2px);
+    }
+
+    .db-whisper-stat:active {
+        transform: scale(.96);
+    }
+
+    .db-whisper-stat:focus-visible,
+    .db-whisper-arrow:focus-visible {
+        outline: 2px solid #702238;
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 650px) {
+        .db-bottom {
+            width: 92%;
+        }
+
+        .db-case-card {
+            padding: 17px 14px;
+        }
+
+        .db-case-header {
+            align-items: flex-start;
+        }
+
+        .db-whisper-card {
+            flex-basis: 260px;
+        }
+
+        .db-timeline-date {
+            display: block;
+            margin: 2px 0 0;
+        }
+    }
+</style>
+
+<div class="db-bottom">
+
+
+    <!-- WHISPER WALL -->
+    <section class="db-whisper-section">
+
+        <div class="db-whisper-header">
+            <span class="db-whisper-label">
+                ◷ Terbaru
+            </span>
+
+        <div class="db-whisper-controls">
+            <!-- Tombol panah kiri -->
+            <button type="button"
+                    class="db-whisper-arrow"
+                    data-whisper-direction="left"
+                    aria-label="Lihat cerita sebelumnya">
+                ‹
+            </button>
+
+            <!-- Tombol panah kanan -->
+            <button type="button"
+                    class="db-whisper-arrow"
+                    data-whisper-direction="right"
+                    aria-label="Lihat cerita berikutnya">
+                ›
+            </button>
+        </div>
+    </div>
+
+                <div class="db-whisper-track">
+
+            {{-- Cerita asli dari semua pengguna --}}
+            @foreach ($whisperPosts as $post)
+                <article class="db-whisper-card">
+                    <div class="db-whisper-card-header">
+                        <div class="db-whisper-avatar">#</div>
+                        <div class="db-whisper-author">
+                            <strong>{{ $post->is_anonymous ? 'Anonim #' . $post->id : ($post->user->name ?? 'Pengguna') }}</strong>
+                            <small>{{ $post->created_at->diffForHumans() }}</small>
+                        </div>
+                    </div>
+
+                    <p class="db-whisper-content">{{ $post->content }}</p>
+
+                    <div class="db-whisper-footer">
+                        <button type="button" class="db-whisper-stat" data-whisper-action
+                                data-url="{{ route('whisper-wall.react', [$post->id, 'hug']) }}">
+                            ♡ Pelukan Hangat
+                            <span class="db-whisper-count">{{ $post->hug_count }}</span>
+                        </button>
+
+                        <button type="button" class="db-whisper-stat" data-whisper-action
+                                data-url="{{ route('whisper-wall.react', [$post->id, 'support']) }}">
+                            ♧ Tinggalkan Semangat
+                            <span class="db-whisper-count">{{ $post->support_count }}</span>
+                        </button>
+                    </div>
+                </article>
+            @endforeach
+
+            {{-- Cerita contoh --}}
+            @foreach ($dummyPosts as $d)
+                <article class="db-whisper-card">
+                    <div class="db-whisper-card-header">
+                        <div class="db-whisper-avatar">#</div>
+                        <div class="db-whisper-author">
+                            <strong>{{ $d['name'] }}</strong>
+                            <small>{{ $d['time'] }}</small>
+                        </div>
+                    </div>
+
+                    <p class="db-whisper-content">{{ $d['content'] }}</p>
+
+                    <div class="db-whisper-footer">
+                        <button type="button" class="db-whisper-stat" data-whisper-action>
+                            ♡ Pelukan Hangat
+                            <span class="db-whisper-count">{{ $d['hug'] }}</span>
+                        </button>
+
+                        <button type="button" class="db-whisper-stat" data-whisper-action>
+                            ♧ Tinggalkan Semangat
+                            <span class="db-whisper-count">{{ $d['support'] }}</span>
+                        </button>
+                    </div>
+                </article>
+            @endforeach
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const whisperSection = document.querySelector('.db-whisper-section');
+
+    if (!whisperSection || whisperSection.dataset.initialized === 'true') {
+        return;
+    }
+
+    whisperSection.dataset.initialized = 'true';
+
+    const track = whisperSection.querySelector('.db-whisper-track');
+    const arrows = whisperSection.querySelectorAll('[data-whisper-direction]');
+    const originalCards = Array.from(track.querySelectorAll('.db-whisper-card'));
+
+    if (originalCards.length === 0) return;
+
+    // Gandakan kartu agar animasi dapat berjalan terus-menerus
+    originalCards.forEach(function (card) {
+        const clone = card.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+
+        // Tombol pada kartu duplikat tidak menerima interaksi
+        clone.querySelectorAll('button').forEach(function (button) {
+            button.disabled = true;
+        });
+
+        track.appendChild(clone);
+    });
+
+    let animationFrame;
+    let lastTime = 0;
+    let position = 0;
+    let isPaused = false;
+
+    // Kecepatan gerakan dalam pixel per detik
+    const speed = 18;
+
+    function animate(timestamp) {
+
+        if (!lastTime) {
+            lastTime = timestamp;
+        }
+
+        const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.05);
+        lastTime = timestamp;
+
+        if (!isPaused) {
+
+            position += speed * deltaTime;
+
+            // Kembali ke posisi awal setelah melewati satu putaran
+            const loopWidth = track.scrollWidth / 2;
+
+            if (position >= loopWidth) {
+                position = 0;
+            }
+
+            track.scrollLeft = position;
+        }
+
+        animationFrame = requestAnimationFrame(animate);
+    }
+
+    function startAnimation() {
+        if (animationFrame) {
+            cancelAnimationFrame(animationFrame);
+        }
+
+        lastTime = 0;
+        animationFrame = requestAnimationFrame(animate);
+    }
+
+    function pauseAnimation() {
+        isPaused = true;
+    }
+
+    function resumeAnimation() {
+        isPaused = false;
+        lastTime = 0;
+    }
+
+    // Animasi berhenti sementara ketika kursor berada di area Whisper Wall
+    whisperSection.addEventListener('mouseenter', pauseAnimation);
+    whisperSection.addEventListener('mouseleave', resumeAnimation);
+
+    // Berhenti sementara ketika pengguna berinteraksi dengan keyboard
+    whisperSection.addEventListener('focusin', pauseAnimation);
+
+    whisperSection.addEventListener('focusout', function (event) {
+        if (!whisperSection.contains(event.relatedTarget)) {
+            resumeAnimation();
+        }
+    });
+
+    // Tombol panah kiri dan kanan
+    arrows.forEach(function (arrow) {
+
+        arrow.addEventListener('click', function () {
+
+            pauseAnimation();
+
+            const direction = arrow.dataset.whisperDirection;
+            const distance = 320;
+
+            if (direction === 'right') {
+                position += distance;
+            } else {
+                position -= distance;
+            }
+
+            const loopWidth = track.scrollWidth / 2;
+
+            position = ((position % loopWidth) + loopWidth) % loopWidth;
+
+            track.scrollTo({
+                left: position,
+                behavior: 'smooth'
+            });
+
+            // Lanjutkan animasi setelah pengguna selesai menggunakan panah
+            setTimeout(function () {
+                resumeAnimation();
+            }, 700);
+
+        });
+
+    });
+
+        // Tombol Pelukan Hangat dan Tinggalkan Semangat
+    const reactionButtons = whisperSection.querySelectorAll('[data-whisper-action]');
+
+    reactionButtons.forEach(function (button) {
+
+        button.addEventListener('click', async function () {
+
+            const countElement = button.querySelector('.db-whisper-count');
+            if (!countElement || button.disabled) return;
+
+            const url = button.dataset.url;
+
+            // Cerita contoh: angka hanya bertambah di layar
+            if (!url) {
+                countElement.textContent = (parseInt(countElement.textContent, 10) || 0) + 1;
+                button.disabled = true;
+                return;
+            }
+
+            // Cerita asli: disimpan ke database
+            button.disabled = true;
+
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                countElement.textContent = data.count;
+            } else {
+                button.disabled = false;
+            }
+
+        });
+
+    });
+
+    // Hentikan animasi ketika tab browser tidak aktif
+    document.addEventListener('visibilitychange', function () {
+
+        if (document.hidden) {
+            pauseAnimation();
+        } else {
+            resumeAnimation();
+        }
+
+    });
+
+    // Mulai animasi
+    startAnimation();
+
+});
+</script>
