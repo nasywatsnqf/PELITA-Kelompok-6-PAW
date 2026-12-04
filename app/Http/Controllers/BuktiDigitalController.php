@@ -37,11 +37,20 @@ class BuktiDigitalController extends Controller
 
     // Menghapus bukti digital
     public function destroy(BuktiDigital $buktiDigital)
-    {
-        Storage::disk('local')->delete($buktiDigital->path_file);
+{
+    $disk = Storage::disk('local');
 
-        $buktiDigital->delete();
-
-        return back()->with('success', 'Bukti digital berhasil dihapus.');
+    // Hapus file dari penyimpanan
+    if ($disk->exists($buktiDigital->path_file)) {
+        $disk->delete($buktiDigital->path_file);
     }
+
+    // Hapus data bukti dari database
+    $buktiDigital->delete();
+
+    return redirect()->back()->with(
+        'success',
+        'Bukti digital berhasil dihapus.'
+    );
+}
 }

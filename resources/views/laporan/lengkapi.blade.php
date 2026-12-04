@@ -323,8 +323,9 @@
         }
     @endphp
 
-    <form action="{{ route('laporan.lengkapi.store', $laporan->id) }}"
-          method="POST">
+    <form id="form-lengkapi"
+        action="{{ route('laporan.lengkapi.store', $laporan->id) }}"
+        method="POST">
         @csrf
 
         <!-- 01 KATEGORI INSIDEN -->
@@ -416,60 +417,72 @@
             </select>
         </div>
 
+        </form>
+
         <!-- 07 BUKTI DIGITAL -->
         <div class="section">
             <h3>07. Bukti Digital</h3>
             <p>Bukti digital yang sudah dilampirkan pada laporan ini.</p>
 
             @forelse($laporan->buktiDigitals as $bukti)
-                <div class="bukti-item">
+    <div class="bukti-item">
 
-                    <strong class="bukti-name">
-                        {{ $bukti->nama_file }}
-                    </strong>
+        <strong class="bukti-name">
+            {{ $bukti->nama_file }}
+        </strong>
 
-                        <form action="{{ route('bukti.destroy', $bukti->id) }}"
-                              method="POST"
-                              onsubmit="return confirm('Yakin ingin menghapus bukti ini?')">
-                            @csrf
-                            @method('DELETE')
+        <div class="bukti-actions">
 
-                            <button type="submit"
-                                    class="btn-delete-bukti"
-                                    title="Hapus bukti">
-                                <svg width="17" height="17"
-                                     viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round">
-                                    <polyline points="3 6 5 6 21 6"></polyline>
-                                    <path d="M19 6l-1 14H6L5 6"></path>
-                                    <path d="M10 11v6"></path>
-                                    <path d="M14 11v6"></path>
-                                    <path d="M9 6V4h6v2"></path>
-                                </svg>
-                            </button>
-                        </form>
-                    </div>
+            <a href="{{ route('bukti.show', $bukti->id) }}"
+               target="_blank"
+               class="btn btn-view">
+                Lihat
+            </a>
 
-                </div>
-            @empty
-                <p>Belum ada bukti digital yang dilampirkan.</p>
-            @endforelse
+            <form action="{{ route('bukti.destroy', $bukti->id) }}"
+                  method="POST"
+                  onsubmit="return confirm('Yakin ingin menghapus bukti ini?')">
+
+                @csrf
+                @method('DELETE')
+
+                <button type="submit"
+                        class="btn-delete-bukti"
+                        title="Hapus bukti">
+                    <svg width="17" height="17"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14H6L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4h6v2"></path>
+                    </svg>
+                </button>
+            </form>
+
         </div>
+    </div>
+@empty
+    <p>Belum ada bukti digital yang dilampirkan.</p>
+@endforelse
 
         <!-- BUTTON -->
         <div class="buttons">
-            <a href="{{ route('laporan.index') }}" class="btn">
-                Batal
-            </a>
+    <a href="{{ route('laporan.index') }}" class="btn">
+        Batal
+    </a>
 
-            <button type="submit" class="btn btn-save">
-                Simpan Perubahan →
-            </button>
-        </div>
+    <button type="submit"
+            form="form-lengkapi"
+            class="btn btn-save">
+        Simpan Perubahan →
+    </button>
+</div>
 
     </form>
 
